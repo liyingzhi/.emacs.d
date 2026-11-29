@@ -497,8 +497,8 @@ ARGS is ORIG-FN args."
 (add-hook 'json-mode-hook #'(lambda () (treesit-parser-create 'json)))
 (setq json-ts-mode-indent-offset 4)
 
-;; repeat for outline navigation
 (defvar-keymap outline-navigation-repeat-map
+  :doc "Repeat for outline navigation."
   :repeat t
   "b" #'outline-backward-same-level
   "f" #'outline-forward-same-level

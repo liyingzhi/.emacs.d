@@ -99,16 +99,20 @@ For example, (goto-percent 50) moves to the middle of the buffer."
 (defun previous-buffer-dedicated-window ()
   "Switch to the previous buffer and make the window dedicated to it."
   (interactive)
-  (toggle-window-dedicated (get-buffer-window (current-buffer)) nil nil)
-  (previous-buffer)
-  (toggle-window-dedicated (get-buffer-window (current-buffer)) t nil))
+  (if (not (window-dedicated-p))
+      (previous-buffer)
+    (set-window-dedicated-p (get-buffer-window (current-buffer)) nil)
+    (previous-buffer)
+    (set-window-dedicated-p (get-buffer-window (current-buffer)) t)))
 
 (defun next-buffer-dedicated-window ()
   "Switch to the next buffer and make the window dedicated to it."
   (interactive)
-  (toggle-window-dedicated (get-buffer-window (current-buffer)) nil nil)
-  (next-buffer)
-  (toggle-window-dedicated (get-buffer-window (current-buffer)) t nil))
+  (if (not (window-dedicated-p))
+      (next-buffer)
+    (set-window-dedicated-p (get-buffer-window (current-buffer)) nil)
+    (next-buffer)
+    (set-window-dedicated-p (get-buffer-window (current-buffer)) t)))
 
 ;;; Other
 ;;;###autoload

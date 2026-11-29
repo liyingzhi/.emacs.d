@@ -156,6 +156,15 @@
   ("C-<tab>" . popper-cycle)
   ("C-M-<tab>" . popper-toggle-type))
 
+(defvar-keymap popper-buffer-repeat-map
+  :doc "Repeat for popper buffer"
+  :repeat t
+  "<tab>" #'popper-cycle
+  "<backtab>" #'popper-cycle-backwards
+  "z" #'popper-toggle)
+
+(setq popper-echo-dispatch-keys '(?N ?a ?s ?d ?f ?g ?h ?j ?l ?m))
+
 (setq popper-reference-buffers
       '("\\*Messages\\*$"
         "Output\\*$" "\\*Pp Eval Output\\*$"
