@@ -37,6 +37,9 @@
   :group 'tools)
 
 (defvar weather-temperature nil)
+(defvar weather-temperature-range nil
+  "Today's min/max temperature, formatted as \"(MIN~MAX)\".
+Empty string when unavailable.")
 (defvar weather-description nil)
 (defvar weather-icon nil)
 (defvar weather-last-fetch-time nil
@@ -134,8 +137,12 @@
   (setq weather--fetching t)
   (let ((url-request-method "GET")
         (url-request-extra-headers '(("Content-Type" . "application/json")))
-        (url (format "https://api.open-meteo.com/v1/forecast?latitude=%s&longitude=%s&current_weather=true"
-                     weather-latitude weather-longitude)))
+        (url (concat "https://api.open-meteo.com/v1/forecast"
+                     (format "?latitude=%s&longitude=%s"
+                             weather-latitude weather-longitude)
+                     "&current=temperature_2m,weather_code"
+                     "&daily=temperature_2m_max,temperature_2m_min"
+                     "&timezone=auto&forecast_days=1")))
     (url-retrieve
      url
      (lambda (status)
@@ -150,12 +157,17 @@
                     (json-obj (json-read-from-string json-data)))
                (let-alist json-obj
                  (setq weather-temperature
-                       (format "%.1f" .current_weather.temperature)
+                       (format "%.1f" .current.temperature_2m)
+                       weather-temperature-range
+                       (if-let* ((max (car (append .daily.temperature_2m_max nil)))
+                                 (min (car (append .daily.temperature_2m_min nil))))
+                           (format "(%.1f~%.1f)" min max)
+                         "")
                        weather-description
                        (format "%s" (weather--code-to-string
-                                     .current_weather.weathercode))
+                                     .current.weather_code))
                        weather-icon
-                       (weather--icon-from-code .current_weather.weathercode)
+                       (weather--icon-from-code .current.weather_code)
                        weather-last-fetch-time (current-time)))
                (when-let* ((cb weather--pending-callback))
                  (setq weather--pending-callback nil)
@@ -187,11 +199,13 @@ in flight replace the pending callback."
   "Get weather info."
   (when (weather--configured-p)
     (if weather-description
-        (format "%s %s, %s%s"
+        (format "%s %s, %s%s, %s"
                 weather-icon
                 (propertize weather-description 'face 'weather-description-face)
                 (propertize weather-temperature 'face 'weather-temperature-face)
-                (propertize "℃" 'face 'weather-text-info-face))
+                (propertize "℃" 'face 'weather-temperature-face)
+                (propertize (or weather-temperature-range "")
+                            'face 'weather-description-face))
       (propertize "Loading weather data..." 'face 'weather-temperature-face))))
 
 (provide 'weather)
