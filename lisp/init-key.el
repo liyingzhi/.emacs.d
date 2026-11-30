@@ -385,7 +385,7 @@ current window."
  "init-blink-search")
 
 (lazy-load-global-keys
- '(("M-s b" . webjump))
+ '(("M-s B" . webjump))
  "init-webjump")
 
 (lazy-load-global-keys
@@ -448,7 +448,7 @@ current window."
    ("M-s I" . consult-imenu-multi)
    ("M-s e" . consult-symbol)
    ("M-s o" . consult-outline)
-   ("M-s B" . consult-bookmark)
+   ("M-s b" . consult-bookmark)
    ("M-s u" . consult-isearch-history)
    ("M-s y" . consult-yasnippet)
    ("M-s m" . consult-global-mark)
