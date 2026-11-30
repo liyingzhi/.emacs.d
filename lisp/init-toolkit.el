@@ -152,14 +152,21 @@ stored labels."
     (if (use-region-p)
         (store-sticker (region-beginning) (region-end))
       (if-let* ((exist-ov (cdr-safe (get-char-property-and-overlay (point) 'sticker))))
-          (if arg
-              (new-sticker (read-label) exist-ov)
-            (let* ((old-l (overlay-get exist-ov 'sticker))
-                   (matches (assoc old-l sticker-list)))
+          (let* ((old-l (overlay-get exist-ov 'sticker))
+                 (matches (assoc old-l sticker-list))
+                 matches-delete)
+            (if arg
+                (prog1
+                    (new-sticker (read-label) exist-ov)
+                  (unless (equal (overlay-get exist-ov 'sticker)
+                                 old-l)
+                    (setq matches-delete t)))
+              (delete-overlay exist-ov)
+              (setq matches-delete t))
+            (when matches-delete
               (delq exist-ov matches)
               (when (= (length matches) 1)
-                (setq sticker-list (delete matches sticker-list)))
-              (delete-overlay exist-ov)))
+                (setq sticker-list (delete matches sticker-list)))))
         (new-sticker (or label (read-label)))))))
 
 (add-hook 'poi-functions #'sticker-next)
