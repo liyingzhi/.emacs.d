@@ -695,7 +695,9 @@ OPEN and CLOSE. Otherwise, insert the delimiters with space for text in between.
               (if (or (region-active-p) (looking-back "^\s*" (line-beginning-position)))
                   (hydra-org-template/body)
                 (self-insert-command 1))))
-    (">" . transient-org-line-template)))
+    (">" . transient-org-line-template)
+    ("M-S-<return>" . org-meta-shift-return-auto)
+    ("M-S-RET" . org-meta-shift-return-auto)))
 
 (keymap-unset org-mode-map "M-<left>")
 (keymap-unset org-mode-map "M-<right>")

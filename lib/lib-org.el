@@ -87,12 +87,15 @@ if TEMPLATE-SELECT is not nil, select a template file."
                                   calc-angle-mode rad)))))))
 
 (defun org-insert-item-auto-checkbox ()
-  "Org insert auto-checkbox item."
+  "Insert a new item, preserving the check box of the current one.
+When the current item is a checkbox item, the new item gets an
+unchecked check box; otherwise no check box is inserted."
   (interactive)
   (org-insert-item
    (and (org-in-item-p)
         (save-excursion
-          (looking-back "\\[[ xX]\\].**" (line-beginning-position))))))
+          (org-beginning-of-line)
+          (looking-at "[ \t]*\\(?:[-+]\\|[0-9]+[\\.)]?\\)\\s-+\\[[ xX]\\]")))))
 
 (defun org-meta-return-auto (&optional arg)
   "Insert a new heading or wrap a region in a table.
@@ -102,9 +105,22 @@ an ARG, unconditionally call `org-insert-heading'."
   (interactive "P")
   (or (run-hook-with-args-until-success 'org-metareturn-hook)
       (call-interactively (cond (arg #'org-insert-heading)
-				                ((org-at-table-p) #'org-table-wrap-region)
+				                ((org-at-table-p) #'org-table-insert-row)
 				                ((org-in-item-p) #'org-insert-item-auto-checkbox)
 				                (t #'org-insert-heading)))))
+
+(defun org-meta-shift-return-auto (&optional arg)
+  "Insert a new table column or a new TODO heading/item.
+Calls `org-table-insert-column', `org-insert-item-auto-checkbox'
+or `org-insert-todo-heading', depending on context.  ARG is a
+raw prefix argument: it is only meaningful in the heading case,
+where \\[universal-argument] forces the first TODO state and
+\\[universal-argument] \\[universal-argument] inserts at the end
+of the parent subtree."
+  (interactive "P")
+  (call-interactively (cond ((org-at-table-p) #'org-table-insert-column)
+				            ((org-in-item-p) #'org-insert-item-auto-checkbox)
+				            (t (lambda () (interactive) (org-insert-todo-heading arg))))))
 
 (require 'ox)
 
