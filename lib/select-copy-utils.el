@@ -65,6 +65,7 @@
 (transient-define-prefix my/copy-select-utils-dispatch ()
   "Select and copy content menu."
   ["Utils"
+   ("a" "align-regexp" align-regexp)
    ("y" "Yank from point to endline" my/copy-from-point-to-end-of-current-line)
    ("Y" "Yank current line" my/copy-current-line)
    ("l" "Mark from point to endline" my/select-end-of-current-line-to-point)
