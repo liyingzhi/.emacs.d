@@ -177,7 +177,6 @@
  ("indent-bars" . "f95fee11d9932cba71d686807025239be0319e91")
  ("inheritenv" . "b9e67cc20c069539698a9ac54d0e6cc11e616c6f")
  ("inhibit-mouse.el" . "affabbd3c07ea4b739cf9dc79633681588803e0a")
- ("interaction-log" . "a49a06746d4df6bcfceec3c48dece065d635f9f9")
  ("jsonrpc" . "d8143c52679eaeebcca26dd41e015dc73d167b49")
  ("just-mode.el" . "b6173c7bf4d8d28e0dbd80fa41b9c75626885b4e")
  ("kanagawa-emacs" . "fe06241196bf9c77df751cfd74a984b5d8a45ba4")

@@ -83,19 +83,6 @@
        one-key-key-alist))
     `(one-key-create-menu ,title (quote ,one-key-key-alist))))
 
-(lazy-one-key-create-menu
- "Toggle"
- (:key "t" :description "Toggle telega" :command +lizqwer/toggle-telega :filename "lib-telega")
- (:key "b" :description "Toggle imenu list mode" :command imenu-list-smart-toggle)
- (:key "T" :description "Toggle transparent" :command +lizqwer/toggle-transparent :filename "init-func")
- (:key "e" :description "Toggle dark theme" :command +lizqwer/toggle-dark-theme :filename "init-func")
- (:key "r" :description "Toggle redacted" :command redacted-mode)
- (:key "c" :description "Toggle center cursor" :command global-centered-cursor-mode)
- (:key "s" :description "Toggle interaction-log" :command interaction-log-mode :filename "interaction-log")
- (:key "w" :description "Toggle sub word or super word" :command toggle-sub-word-or-super-word :filename "init-edit")
-
- (:key "i" :description "Toggle immersive-translate" :command immersive-translate-auto-mode))
-
 (defun consult-fd-in-home ()
   "Search for files in the user's home directory using `consult-fd'.
 This command wraps `consult-fd', a file search utility that uses the fd program,

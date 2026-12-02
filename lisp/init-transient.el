@@ -100,8 +100,7 @@
     ("a" "Aggressive indent" global-aggressive-indent-mode :toggle t :transient t)
     ("c" "Centered cursor" global-centered-cursor-mode :toggle t :transient t)
     ("i" "Immersive translate" immersive-translate-auto-mode :toggle t :transient t)
-    ("t" "Telega" +lizqwer/toggle-telega :toggle (get-buffer "*Telega Root*") :transient t)
-    ("L" "Interactive log" interaction-log-mode :toggle t :transient t)]
+    ("t" "Telega" +lizqwer/toggle-telega :toggle (get-buffer "*Telega Root*") :transient t)]
 
    ["Highlight"
     ("h l" "Line highlight" global-hl-line-mode :toggle t :transient t)
