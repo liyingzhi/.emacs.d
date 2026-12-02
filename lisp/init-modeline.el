@@ -47,7 +47,9 @@
                   (display-battery-mode))))
 
   (setq doom-modeline-modal-icon t)
-  
+
+  (add-hook 'after-save-hook #'doom-modeline-refresh-buffer-file-state-icon)
+
   (setopt nyan-minimum-window-width 100
           nyan-bar-length 20)
 

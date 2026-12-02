@@ -38,7 +38,7 @@
 
       super-save-all-buffers t)
 
-(setopt super-save-triggers '(ace-window))
+;; (setopt super-save-triggers '(ace-window))
 
 ;; (add-list-to-list 'super-save-triggers
 ;;                   '(ace-window
