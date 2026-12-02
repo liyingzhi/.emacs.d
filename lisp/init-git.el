@@ -202,7 +202,7 @@ In Dired, this uses the current Dired directory."
   (interactive)
   (vc-dir default-directory))
 
-;;; menu
+;;; keymap and menu
 
 (autoload 'casual-ediff-revision "casual-ediff-utils" nil t)
 
@@ -225,7 +225,8 @@ In Dired, this uses the current Dired directory."
    ["Log"
     ("oh" "Region history" vc-region-history)
     ("ol" "File log" magit-log-buffer-file)
-    ("od" "Dir vc state" my/vc-dir-here)]
+    ("od" "Dir vc state" my/vc-dir-here)
+    ("of" "magit file dispatch" magit-file-dispatch)]
 
    ["Git"
     ("b" "Switch Modified buffer" consult-switch-git-status-buffer)
