@@ -590,11 +590,13 @@ Edit freely."
 (setf (gptel-tool-confirm (gptel-get-tool "Edit"))
       #'my/gptel-agent-edit-or-insert-confirm
       (gptel-tool-confirm (gptel-get-tool "Insert"))
-      #'my/gptel-agent-edit-or-insert-confirm)
+      #'my/gptel-agent-edit-or-insert-confirm
+      (gptel-tool-confirm (gptel-get-tool "Agent")) nil)
+
 
 (gptel-make-preset 'skill
   :description "TOOLS: Add skill-reading tool"
-  :pre (lambda () (require 'gptel-agent-tools))
+  :pre (lambda () (require 'gptel-agent))
   :tools '(:append ("Skill"))
   :system '(:function
             (lambda (sys)
@@ -603,9 +605,7 @@ Edit freely."
 (gptel-make-preset 'web
   :description "TOOLS: Add basic web search tools"
   :pre (lambda () (require 'gptel-agent-tools))
-  :tools '(:append ("WebSearch" "WebFetch"))
-  ;; :system '(:append "\n\nUse the provided tools to search the web for up-to-date information.")
-  )
+  :tools '(:append ("WebSearch" "WebFetch")))
 (gptel-make-preset 'files
   :pre (lambda () (require 'gptel-agent-tools))
   :description "TOOLS: Add file read/write"
@@ -613,7 +613,7 @@ Edit freely."
 (gptel-make-preset 'files-ro
   :pre (lambda () (require 'gptel-agent-tools))
   :description "TOOLS: Add file read-only"
-  :tools '(:append ("Read" "Glob")))
+  :tools '(:append ("Read" "Glob" "Grep")))
 (gptel-make-preset 'shell
   :pre (lambda () (require 'gptel-agent-tools))
   :description "TOOLS: Add Bash eval"
