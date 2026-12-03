@@ -654,7 +654,7 @@ OPEN and CLOSE. Otherwise, insert the delimiters with space for text in between.
     ("r" "Ref" oxr-insert-ref )
     ("l" "Normal dwim" ar/org-insert-link-dwim)
     ("c" "Cite" org-cite-insert)
-    ("d" "Denote" denote-insert-link)]
+    ("d" "Denote" denote-link)]
    ["Emphasize"
     ("=" "Verbatim" (org-emphasize ?=))
     ("~" "Code" (org-emphasize ?~))
