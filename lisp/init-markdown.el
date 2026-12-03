@@ -69,6 +69,12 @@
                   "init-markdown" ())
 (declare-function my/markdown-ts-insert-structure-key "init-markdown"
                   (menu &optional line-start-only))
+(declare-function my/markdown--heading-title-at "init-markdown" (position))
+(declare-function my/markdown--preferred-anchor "init-markdown"
+                  (title anchors))
+(declare-function my/markdown--heading-reference-candidates
+                  "init-markdown" ())
+(declare-function my/markdown-insert-heading-reference "init-markdown" ())
 (declare-function markdown-ts-convert "markdown-ts-mode-x" (&optional arg))
 
 (autoload 'markdown-ts-mode "markdown-ts-mode" nil t)
@@ -352,7 +358,9 @@ during fontification is the last resort."
     (interactive)
     (let* ((point-in-link (when (derived-mode-p 'markdown-ts-mode)
                             (my/markdown-ts-point-in-link-p)))
-           (clipboard-url (let ((kill (current-kill 0)))
+           (clipboard-url (let ((kill
+                                 (or (funcall interprogram-paste-function)
+                                     (and kill-ring (current-kill 0)))))
                             (and (stringp kill)
                                  (string-match-p "\\`https?://" kill)
                                  kill)))
@@ -645,7 +653,9 @@ markers is inserted with point between them when there is no word.
 
   = verbatim ~ code  + strikethrough  _ italic (underscore)
   / italic (asterisk) a bold + italic  e emphasize  > insert >"
-    [
+    [["Link"
+      ("r" "Ref" (call-interactively #'my/markdown-insert-heading-reference))
+      ("l" "Normal dwim" (call-interactively #'my/markdown-insert-link-dwim))]
      ["Emphasize"
       ("=" "Verbatim" (markdown-ts-emphasize ?c))
       ("~" "Code" (markdown-ts-emphasize ?c))
@@ -681,6 +691,81 @@ character, so that the major-mode binding never swallows plain typing."
                        (bolp)))))
         (call-interactively menu)
       (self-insert-command 1)))
+
+  (defun my/markdown--heading-title-at (position)
+    "Return the title of the heading that starts at POSITION.
+Strip the ATX marker and any closing hashes, leaving the visible text."
+    (save-excursion
+      (goto-char position)
+      (let ((line (buffer-substring-no-properties
+                   (line-beginning-position) (line-end-position))))
+        (if (string-match "\\`#+[ \t]*\\(.*?\\)[ \t]*#*[ \t]*\\'" line)
+            (match-string 1 line)
+          line))))
+
+  (defun my/markdown--preferred-anchor (title anchors)
+    "Return the anchor to link to for heading TITLE among ANCHORS.
+Prefer an explicit `{#id}' attribute, then the GitHub slug of TITLE,
+and fall back to the first cached anchor."
+    (let* ((split (markdown-ts--heading-text-and-id title))
+           (explicit (cdr split))
+           (github (markdown-ts--slug-github (car split))))
+      (or (and explicit (member explicit anchors) explicit)
+          (catch 'found
+            (dolist (anchor anchors)
+              (when (string-match-p
+                     (concat "\\`" (regexp-quote github)
+                             "\\(?:-[0-9]+\\)?\\'")
+                     anchor)
+                (throw 'found anchor))))
+          (car anchors))))
+
+  (defun my/markdown--heading-reference-candidates ()
+    "Return completion candidates for references to headings in this buffer.
+Each candidate is a cons of a display string and (ANCHOR . TITLE), in
+document order.  A heading that has both a GitHub and a Pandoc slug
+appears once, using the anchor returned by
+`my/markdown--preferred-anchor'."
+    (let ((by-position (make-hash-table :test #'eq))
+          (items nil)
+          (candidates nil))
+      (maphash (lambda (anchor position)
+                 (push anchor (gethash position by-position)))
+               (markdown-ts--heading-ids))
+      (maphash (lambda (position anchors)
+                 (push (cons position anchors) items))
+               by-position)
+      (dolist (item (sort items (lambda (a b) (< (car a) (car b)))))
+        (let* ((title (my/markdown--heading-title-at (car item)))
+               (anchor (my/markdown--preferred-anchor title (cdr item))))
+          (push (cons (format "%s  (#%s)" title anchor)
+                      (cons anchor title))
+                candidates)))
+      (nreverse candidates)))
+
+  (defun my/markdown-insert-heading-reference ()
+    "Insert a Markdown link to an existing heading in this buffer.
+Read a heading with completion and insert `[TITLE](#ANCHOR)'.  With an
+active region, use the region text as the link text instead of the
+heading title.  Candidates cover every heading the renderers can jump
+to: GitHub slugs, Pandoc slugs, and explicit `{#id}' attributes."
+    (interactive)
+    (unless (derived-mode-p 'markdown-ts-mode)
+      (user-error "Heading references need a Markdown buffer"))
+    (let* ((candidates (my/markdown--heading-reference-candidates))
+           (display (when candidates
+                      (completing-read "Heading reference: " candidates nil t)))
+           (entry (cdr (assoc display candidates))))
+      (unless entry
+        (user-error "This buffer has no headings"))
+      (let ((anchor (car entry))
+            (title (cdr entry)))
+        (if (use-region-p)
+            (let ((text (buffer-substring-no-properties
+                         (region-beginning) (region-end))))
+              (delete-region (region-beginning) (region-end))
+              (insert (format "[%s](#%s)" text anchor)))
+          (insert (format "[%s](#%s)" title anchor))))))
 
   ;;; keymaps
   (keymap-binds markdown-ts-mode-map
