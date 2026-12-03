@@ -367,12 +367,11 @@ Optional arg DETAILS is passed to `diredp-y-or-n-files-p'."
                           diredp-list-file-attributes)))
   (setq dir  (or dir  (and (derived-mode-p 'dired-mode)  (dired-current-directory))))
   (unless (file-directory-p dir) (error "Not a directory: `%s'" dir))
-  (let* ((ipf-files  (funcall interprogram-paste-function))
+  (let* ((ipf-files  (ignore-errors (current-kill 0)))
          (ipf-files  (if (listp ipf-files)
                          (car ipf-files)
                        ipf-files))
          (files      (or ipf-files  diredp-last-copied-filenames)))
-    (message "ipf: %s" ipf-files)
     (unless (stringp files) (error "No copied file names"))
     (when ipf-files (setq files (diredp-copy-as-kill-from-clipboard files)))
     (setq files (mapcar #'substring-no-properties
