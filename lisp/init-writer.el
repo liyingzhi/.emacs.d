@@ -51,6 +51,7 @@
       ("k" . emureader-previous-page)
       ("g p" . emureader-goto-page)
       ("g i" . consult-imenu)
+      ("g o" . emureader-outline-show)
       ("G" . emureader-refresh-doc-buffer))))
 
 ;;; bibtex
