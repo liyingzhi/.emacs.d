@@ -414,7 +414,7 @@ link, so that links are never nested."
 
 (with-eval-after-load 'markdown-ts-mode
   (require 'markdown-ts-mode-x)
-
+  (require 'org)
   (defun my/markdown-ts-editing-setup ()
     "Enable personal Markdown editing helpers in the current buffer."
     (add-hook 'after-change-functions #'my/markdown-ts-refontify-fence nil t)
@@ -692,8 +692,8 @@ character, so that the major-mode binding never swallows plain typing."
     (("S-RET" "S-<return>") . my/markdown-ts-new-heading)
     ("M-K" . markdown-ts-move-subtree-up)
     ("M-J" . markdown-ts-move-subtree-down)
-    ("M-H" . markdown-ts-demote)
-    ("M-L" . markdown-ts-promote)
+    ("M-H" . markdown-ts-promote)
+    ("M-L" . markdown-ts-demote)
     ("<" . (lambda ()
              (interactive)
              (my/markdown-ts-insert-structure-key
