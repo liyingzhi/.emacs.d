@@ -77,6 +77,11 @@
 (declare-function my/markdown-insert-heading-reference "init-markdown" ())
 (declare-function markdown-ts-convert "markdown-ts-mode-x" (&optional arg))
 
+;; The RET dispatcher falls back to `find-file-at-point'; `ffap' is
+;; loaded together with the rest of the Markdown support below.
+(declare-function ffap-guesser "ffap" ())
+(declare-function find-file-at-point "ffap" (&optional filename))
+
 (autoload 'markdown-ts-mode "markdown-ts-mode" nil t)
 
 ;; `dom' and `image-converter' are needed at run time as well, and both
@@ -439,6 +444,8 @@ never nested."
 (with-eval-after-load 'markdown-ts-mode
   (require 'markdown-ts-mode-x)
   (require 'org)
+  ;; `ffap-guesser' is not autoloaded; the RET dispatcher needs it.
+  (require 'ffap)
   (defun my/markdown-ts-editing-setup ()
     "Enable personal Markdown editing helpers in the current buffer."
     (add-hook 'after-change-functions #'my/markdown-ts-refontify-fence nil t)
@@ -477,69 +484,77 @@ come from `markdown-ts-code-block-modes' and its companions."
 
 
   (defun my/markdown-ts-newline ()
-    "Insert a newline, continuing a Markdown list item when relevant.
+    "Insert a newline, opening the link or file at point when relevant.
 In Meow normal state, when point is on a Markdown link, open it
 instead: `my/markdown-ts-open-link-at-point' dispatches to the back
 end matching the destination (browser, file, heading fragment or
-mail).  Inside a code block, or when point is not on a plain list
-item, defer to `markdown-ts-newline'.  Otherwise break the line and
-start a new item with the same indentation and bullet, incrementing
-the number of an ordered item.  On an item that has no content,
-delete the whole line to end the list."
+mail).  Next, as a later attempt, ask `ffap-guesser' for a file name
+or URL at point and, when it finds one, prompt for the file to open
+with `find-file-at-point', so the guess is only the default.  Inside
+a code block, or when no attempt finds anything, defer to
+`markdown-ts-newline'.  Continuing a heading or list item is the job
+of `my/markdown-ts-new-heading'."
     (interactive)
     (cond
      ((and (fboundp 'meow-normal-mode-p)
            (meow-normal-mode-p)
            (my/markdown-ts-open-link-at-point))
       nil)
-     ((or (and (fboundp 'markdown-ts-at-code-block-p)
-               (markdown-ts-at-code-block-p))
-          (not (save-excursion
-                 (goto-char (line-beginning-position))
-                 (re-search-forward my/markdown-list-item-regexp
-                                    (line-end-position) t))))
-      (markdown-ts-newline))
+     ((and (fboundp 'meow-normal-mode-p)
+           (meow-normal-mode-p)
+           (not (and (fboundp 'markdown-ts-at-code-block-p)
+                     (markdown-ts-at-code-block-p)))
+           (ffap-guesser))
+      (find-file-at-point))
      (t
-      (let ((prefix (match-string-no-properties 1))
-            (marker (match-string-no-properties 2))
-            (number (match-string-no-properties 3))
-            (delimiter (match-string-no-properties 4))
-            (content (match-string-no-properties 5)))
-        (if (string-empty-p (string-trim content))
-            (delete-region (line-beginning-position) (line-end-position))
-          (newline)
-          (insert prefix
-                  (if number
-                      (concat (number-to-string (1+ (string-to-number number)))
-                              delimiter)
-                    marker)
-                  " "))))))
+      (markdown-ts-newline))))
 
   (defun my/markdown-ts-new-heading ()
-    "Insert a newline, continuing a Markdown heading when relevant.
-Inside a code block, or when point is not on a heading, fall back to
-`my/markdown-ts-newline'.  Otherwise break the line and start a new
-heading of the same level with the same prefix.  On a heading that has
-no content, delete the whole line to end it."
+    "Insert a newline, continuing a Markdown heading or list item.
+Inside a code block, or when point starts neither a heading nor a
+plain list item, fall back to `markdown-ts-newline'.  On a heading,
+break the line and start a new heading of the same level with the
+same prefix.  On a plain list item, break the line and start a new
+item with the same indentation and bullet, incrementing the number of
+an ordered item.  On a heading or item that has no content, delete
+the whole line to end it."
     (interactive)
     (save-match-data
-      (let ((on-heading
-             (save-excursion
-               (goto-char (line-beginning-position))
-               (re-search-forward my/markdown-heading-regexp
-                                  (line-end-position) t))))
-        (if (or (and (fboundp 'markdown-ts-at-code-block-p)
-                     (markdown-ts-at-code-block-p))
-                (not on-heading))
-            (my/markdown-ts-newline)
-          (let ((prefix  (match-string-no-properties 1))
-                (level   (match-string-no-properties 2))
-                (content (or (match-string-no-properties 3) "")))
-            (if (string-empty-p (string-trim content))
-                (delete-region (line-beginning-position) (line-end-position))
-              (goto-char (line-end-position))
-              (newline)
-              (insert prefix level " ")))))))
+      (cond
+       ((and (fboundp 'markdown-ts-at-code-block-p)
+             (markdown-ts-at-code-block-p))
+        (markdown-ts-newline))
+       ((save-excursion
+          (goto-char (line-beginning-position))
+          (re-search-forward my/markdown-heading-regexp
+                             (line-end-position) t))
+        (let ((prefix  (match-string-no-properties 1))
+              (level   (match-string-no-properties 2))
+              (content (or (match-string-no-properties 3) "")))
+          (if (string-empty-p (string-trim content))
+              (delete-region (line-beginning-position) (line-end-position))
+            (newline)
+            (insert prefix level " "))))
+       ((save-excursion
+          (goto-char (line-beginning-position))
+          (re-search-forward my/markdown-list-item-regexp
+                             (line-end-position) t))
+        (let ((prefix    (match-string-no-properties 1))
+              (marker    (match-string-no-properties 2))
+              (number    (match-string-no-properties 3))
+              (delimiter (match-string-no-properties 4))
+              (content   (match-string-no-properties 5)))
+          (if (string-empty-p (string-trim content))
+              (delete-region (line-beginning-position) (line-end-position))
+            (newline)
+            (insert prefix
+                    (if number
+                        (concat (number-to-string (1+ (string-to-number number)))
+                                delimiter)
+                      marker)
+                    " "))))
+       (t
+        (markdown-ts-newline)))))
 
   (defun my/markdown-ts-limit-image-height (source &rest _)
     "Limit the inline previews attached to SOURCE to `my/markdown-image-max-height'.
