@@ -385,13 +385,21 @@ Falls back to `citar-open-entry' if not in a Denote file or no any reference."
 (autoload #'denote-journal-goto-previous-entry "lib-denote-journal" nil t)
 (autoload #'denote-journal-goto-next-entry "lib-denote-journal" nil t)
 
+(defun denote-journal-link-or-create-entry-prompt-date ()
+  "Link to the journal entry, always prompting for the date.
+Same as calling `denote-journal-link-or-create-entry' with a prefix
+argument of 4."
+  (interactive)
+  (let ((current-prefix-arg '(4)))
+    (call-interactively #'denote-journal-link-or-create-entry)))
+
 (defvar-keymap denote-journal-keymap
   :doc "Denote journal keymap"
   :prefix t
   "N" '("New journal" . denote-journal-new-entry)
   "n" '("New or open journal" . denote-journal-new-or-existing-entry)
   "." '("New or open journal" . denote-journal-new-or-existing-entry)
-  "l" '("Link Journal" . denote-journal-link-or-create-entry)
+  "l" '("Link Journal (prompt date)" . denote-journal-link-or-create-entry-prompt-date)
   "w" '("Week report" . denote-week-report-new-or-existing-entry)
   "<" '("Previous journal" . denote-journal-goto-previous-entry)
   ">" '("Next journal" . denote-journal-goto-next-entry))
