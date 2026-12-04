@@ -352,9 +352,9 @@ during fontification is the last resort."
   description is prompted for, defaulting to the <title> of the
   fetched page when the page can be retrieved.
 - In all other cases, fall back to `my/markdown-insert-file-link',
-  which reads a description and a file and inserts a relative file
-  link.  Note that it signals an error when point is already inside a
-  link, rather than nesting links."
+  which reads a file and then a description and inserts a relative
+  file link.  Note that it signals an error when point is already
+  inside a link, rather than nesting links."
     (interactive)
     (let* ((point-in-link (when (derived-mode-p 'markdown-ts-mode)
                             (my/markdown-ts-point-in-link-p)))
@@ -391,28 +391,42 @@ escaped later by `my/markdown-link-make-string'."
         (file-relative-name file base-directory)
       file))
 
-  (defun my/markdown-insert-file-link (description)
-    "Insert a Markdown file link, reading DESCRIPTION and then a file.
+  (defun my/markdown-insert-file-link (file description)
+    "Insert a Markdown file link, reading FILE and then DESCRIPTION.
 Like `org-insert-link', but the destination is always a file and is
 written relative to the directory of the current file (absolute when
-the file lives outside it).  DESCRIPTION may be empty, in which case
-the basename of the file is used as the link text; an active region
-supplies it instead.  Signal an error when point is already inside a
-link, so that links are never nested."
+the file lives outside it).  FILE is read first, so that its basename
+can be offered as the default DESCRIPTION; DESCRIPTION may still be
+empty, in which case the basename of FILE is used as the link text.
+An active region supplies the description instead of prompting.
+Signal an error when point is already inside a link, so that links are
+never nested."
     (interactive
-     (list (if (region-active-p)
-               (buffer-substring-no-properties (region-beginning) (region-end))
-             (read-string "description: " nil
-                          'my/markdown-file-link-description-history))))
+     (progn
+       (unless buffer-file-name
+         (user-error "Save the Markdown buffer before inserting a file link"))
+       (when (and (derived-mode-p 'markdown-ts-mode)
+                  (my/markdown-ts-point-in-link-p))
+         (user-error "Point is already inside a link"))
+       (let* ((base-directory (file-name-directory buffer-file-name))
+              (file (let ((file-name-history my/markdown-file-link-history))
+                      (prog1 (read-file-name "file: " base-directory)
+                        (setq my/markdown-file-link-history
+                              file-name-history))))
+              (region-description
+               (when (region-active-p)
+                 (buffer-substring-no-properties (region-beginning)
+                                                 (region-end)))))
+         (list file
+               (or region-description
+                   (read-string "description: " (file-name-base file)
+                                'my/markdown-file-link-description-history))))))
     (when (and (derived-mode-p 'markdown-ts-mode)
                (my/markdown-ts-point-in-link-p))
       (user-error "Point is already inside a link"))
     (unless buffer-file-name
       (user-error "Save the Markdown buffer before inserting a file link"))
     (let* ((base-directory (file-name-directory buffer-file-name))
-           (file (let ((file-name-history my/markdown-file-link-history))
-                   (prog1 (read-file-name "file: " base-directory)
-                     (setq my/markdown-file-link-history file-name-history))))
            (description (or (org-string-nw-p description)
                             (file-name-base file))))
       (when (region-active-p)
