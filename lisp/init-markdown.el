@@ -630,15 +630,19 @@ TIFF images are converted to PNG for Markdown renderer compatibility."
 
   (defun my/toggle-markdown-ts-appear-tracking-semantic ()
     "Toggle source tracking for the semantic Markdown element at point.
-Only acts when `markdown-ts-appear-mode' is active.  Stops tracking
-and restores hidden markup with `markdown-ts-appear-stop' when the
-source is currently revealed; otherwise starts it with
-`markdown-ts-appear-start'."
+When `markdown-ts-appear-mode' is inactive, say so and do nothing.
+Otherwise stop tracking and restore hidden markup with
+`markdown-ts-appear-stop' if the source is currently revealed, or
+start it with `markdown-ts-appear-start' if not, echoing the result."
     (interactive)
-    (when (markdown-ts-appear--active-p)
-      (if (markdown-ts-appear--tracking-p)
-          (markdown-ts-appear-stop)
-        (markdown-ts-appear-start))))
+    (if (markdown-ts-appear--active-p)
+        (if (markdown-ts-appear--tracking-p)
+            (progn
+              (markdown-ts-appear-stop)
+              (message "Markdown source tracking: off (markup hidden)"))
+          (markdown-ts-appear-start)
+          (message "Markdown source tracking: on (source revealed at point)"))
+      (message "Markdown source tracking: unavailable (appear mode inactive)")))
 
   (with-eval-after-load 'markdown-ts-appear-image
     (unless (advice-member-p #'my/markdown-ts-limit-image-height
