@@ -77,8 +77,8 @@
 (declare-function my/markdown-insert-heading-reference "init-markdown" ())
 (declare-function markdown-ts-convert "markdown-ts-mode-x" (&optional arg))
 
-;; The RET dispatcher falls back to `find-file-at-point'; `ffap' is
-;; loaded together with the rest of the Markdown support below.
+;; The follow/open dispatcher falls back to `find-file-at-point'; `ffap'
+;; is loaded together with the rest of the Markdown support below.
 (declare-function ffap-guesser "ffap" ())
 (declare-function find-file-at-point "ffap" (&optional filename))
 
@@ -315,21 +315,31 @@ creating a file."
 
   (defun my/markdown-ts-open-link-at-point (&optional pos)
     "Open the Markdown link or address at POS with the matching back end.
-Return non-nil when something was opened, nil when POS is not on a link.
+Return non-nil when something was opened, nil when nothing was found.
 The destination is resolved from the parse tree first, so it also works
 inside the markup hidden by `markdown-ts-appear-mode', and for local
 links whose destination the button action cannot decode.  Bare URLs and
 email addresses come next, and the button `markdown-ts-mode' installed
-during fontification is the last resort."
+during fontification is the last link resort.  Outside a code block,
+`ffap-guesser' is the final attempt: when it finds a file name or URL
+at point, prompt for the file to open with `find-file-at-point', so the
+guess is only the default.  When called interactively and nothing is
+found, report it with a message."
     (interactive (list (point)))
     (let ((pos (or pos (point))))
-      (or (and-let* ((link (my/markdown-ts-link-at-point pos))
-                     (url (my/markdown-ts-link-url link)))
-            (my/markdown-ts-follow-url url) t)
-          (and-let* ((url (my/markdown-ts-bare-url-at pos)))
-            (my/markdown-ts-follow-url url) t)
-          (and-let* ((button (button-at pos)))
-            (button-activate button) t))))
+      (unless (or (and-let* ((link (my/markdown-ts-link-at-point pos))
+                             (url (my/markdown-ts-link-url link)))
+                    (my/markdown-ts-follow-url url) t)
+                  (and-let* ((url (my/markdown-ts-bare-url-at pos)))
+                    (my/markdown-ts-follow-url url) t)
+                  (and-let* ((button (button-at pos)))
+                    (button-activate button) t)
+                  (and (not (and (fboundp 'markdown-ts-at-code-block-p)
+                                 (markdown-ts-at-code-block-p)))
+                       (ffap-guesser)
+                       (find-file-at-point)))
+        (when (called-interactively-p 'interactive)
+          (message "No link, URL or file at point")))))
 
   (defun my/markdown--fetch-page-title (url)
     "Return the <title> of the page at URL, or nil when it is unavailable."
@@ -444,7 +454,7 @@ never nested."
 (with-eval-after-load 'markdown-ts-mode
   (require 'markdown-ts-mode-x)
   (require 'org)
-  ;; `ffap-guesser' is not autoloaded; the RET dispatcher needs it.
+  ;; `ffap-guesser' is not autoloaded; the follow/open dispatcher needs it.
   (require 'ffap)
   (defun my/markdown-ts-editing-setup ()
     "Enable personal Markdown editing helpers in the current buffer."
@@ -485,27 +495,18 @@ come from `markdown-ts-code-block-modes' and its companions."
 
   (defun my/markdown-ts-newline ()
     "Insert a newline, opening the link or file at point when relevant.
-In Meow normal state, when point is on a Markdown link, open it
-instead: `my/markdown-ts-open-link-at-point' dispatches to the back
-end matching the destination (browser, file, heading fragment or
-mail).  Next, as a later attempt, ask `ffap-guesser' for a file name
-or URL at point and, when it finds one, prompt for the file to open
-with `find-file-at-point', so the guess is only the default.  Inside
-a code block, or when no attempt finds anything, defer to
-`markdown-ts-newline'.  Continuing a heading or list item is the job
-of `my/markdown-ts-new-heading'."
+In Meow normal state, `my/markdown-ts-open-link-at-point' opens the
+Markdown link, bare URL or button at point; when none is there, it asks
+`ffap-guesser' for a file name or URL and, when it finds one, prompts
+for the file to open with `find-file-at-point'.  Inside a code block,
+or when nothing is found, defer to `markdown-ts-newline'.  Continuing
+a heading or list item is the job of `my/markdown-ts-new-heading'."
     (interactive)
     (cond
      ((and (fboundp 'meow-normal-mode-p)
            (meow-normal-mode-p)
            (my/markdown-ts-open-link-at-point))
       nil)
-     ((and (fboundp 'meow-normal-mode-p)
-           (meow-normal-mode-p)
-           (not (and (fboundp 'markdown-ts-at-code-block-p)
-                     (markdown-ts-at-code-block-p)))
-           (ffap-guesser))
-      (find-file-at-point))
      (t
       (markdown-ts-newline))))
 
