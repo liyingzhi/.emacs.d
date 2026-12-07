@@ -41,7 +41,8 @@
               (define-keymap
                 "RET" 'gptel-end-of-response
                 "n"   'gptel-end-of-response
-                "p"   'gptel-beginning-of-response)
+                "p"   'gptel-beginning-of-response
+                "j"  'my/gptel-jump-to-pending-tool-call)
               my-pager-map))
         (scrolling
          (propertize  "SCRL" 'face '(:inherit highlight))))
@@ -547,8 +548,9 @@ show the first buffer.  Else message buffer names in the minibuffer."
                       "Resume chat: " my/gptel-chat-directory nil t)))
   (find-file chat))
 
-(add-hook 'gptel-mode-hook
-          #'gptel-highlight-mode)
+(add-hook 'gptel-mode-hook #'gptel-highlight-mode)
+
+(add-hook 'gptel-post-stream-hook #'gptel-auto-scroll)
 
 (add-hook 'gptel-mode-hook
           #'(lambda ()
@@ -563,6 +565,7 @@ show the first buffer.  Else message buffer names in the minibuffer."
             nil 'local))
 
 (add-hook 'gptel-post-response-functions #'my/gptel-remove-headings)
+(add-hook 'gptel-post-response-functions 'gptel-end-of-response)
 
 ;;; gptel-agent
 ;; Refs: https://github.com/karthink/.emacs.d
@@ -573,6 +576,48 @@ show the first buffer.  Else message buffer names in the minibuffer."
 (setq gptel-agent-preset nil)
 
 (defvar my/gptel-agent-edit-confirm-cache nil)
+
+(defun my/gptel-jump-to-pending-tool-call (&optional arg)
+  "Jump to a pending gptel tool-call confirmation in the buffer.
+Repeated invocations cycle through the pending calls in buffer
+order, starting with the first one after point (wrapping at the
+end), so pressing the same key moves on instead of returning to
+the first call.
+
+With numeric ARG, move ARG calls forward; a negative ARG moves
+backward.  Point is left at the start of the highlighted call so
+that `gptel-tool-call-actions-map' is active there."
+  (interactive "p")
+  (let* ((arg (or arg 1))
+         (ovs (cl-remove-duplicates
+               (sort (cl-remove-if-not
+                      (lambda (o) (overlay-get o 'gptel-tool))
+                      (overlays-in (point-min) (point-max)))
+                     (lambda (a b) (< (overlay-start a) (overlay-start b))))
+               :key #'overlay-start))
+         (n (length ovs)))
+    (unless ovs (user-error "No pending tool calls in this buffer"))
+    (let* ((pos (point))
+           (forward (plusp arg))
+           ;; With a positive ARG start after point; with a negative one,
+           ;; start before it so repeated backward jumps keep moving.
+           (base (if forward
+                     (or (cl-position-if (lambda (o) (> (overlay-start o) pos)) ovs)
+                         0)
+                   (or (cl-position-if (lambda (o) (< (overlay-start o) pos))
+                                       ovs :from-end t)
+                       (1- n))))
+           (idx (mod (+ base (if forward (1- arg) (1+ arg))) n))
+           (ov (nth idx ovs))
+           (beg (overlay-start ov))
+           (end (overlay-end ov)))
+      (goto-char beg)
+      (when (< beg end)
+        (pulse-momentary-highlight-region beg end))
+      (message "Pending tool call %d/%d: %s" (1+ idx) n
+               (mapconcat (lambda (call) (gptel-tool-name (car call)))
+                          (overlay-get ov 'gptel-tool) ", ")))))
+
 
 (defun my/gptel-agent-edit-or-insert-confirm (path &rest _args)
   "Don't ask for confirmation if path is git-controlled.
