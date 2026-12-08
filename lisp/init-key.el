@@ -390,7 +390,6 @@ current window."
 
 (defvar-keymap my-pager-map
   :doc "Keymap with paging commands"
-  "SPC" 'scroll-up-command
   "C-l" 'recenter-top-bottom
   "M-P" 'scroll-other-window-down-1/3
   "s-P" 'scroll-other-window-down-1/3
