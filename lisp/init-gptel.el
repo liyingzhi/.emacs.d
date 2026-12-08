@@ -577,6 +577,15 @@ show the first buffer.  Else message buffer names in the minibuffer."
 
 (defvar my/gptel-agent-edit-confirm-cache nil)
 
+(defun my/gptel--pending-tool-call-prompt (ov)
+  "Return the confirmation overlay of dispatch overlay OV.
+The dispatch overlay spans the whole response, so its start is the
+start of the reasoning text, not of the confirmation prompt.  The
+prompt itself is a separate overlay stored in OV's `prompt'
+property.  Fall back to OV when it has no live prompt overlay."
+  (or (cl-find-if #'overlay-buffer (overlay-get ov 'prompt))
+      ov))
+
 (defun my/gptel-jump-to-pending-tool-call (&optional arg)
   "Jump to a pending gptel tool-call confirmation in the buffer.
 Repeated invocations cycle through the pending calls in buffer
@@ -585,16 +594,23 @@ end), so pressing the same key moves on instead of returning to
 the first call.
 
 With numeric ARG, move ARG calls forward; a negative ARG moves
-backward.  Point is left at the start of the highlighted call so
-that `gptel-tool-call-actions-map' is active there."
+backward.  Point is left at the start of the confirmation prompt
+itself, not at the start of the response, so that
+`gptel-tool-call-actions-map' is active and the prompt is visible
+even when long reasoning precedes it."
   (interactive "p")
   (let* ((arg (or arg 1))
+         (prompt-start
+          (lambda (ov)
+            (overlay-start (my/gptel--pending-tool-call-prompt ov))))
          (ovs (cl-remove-duplicates
                (sort (cl-remove-if-not
                       (lambda (o) (overlay-get o 'gptel-tool))
                       (overlays-in (point-min) (point-max)))
-                     (lambda (a b) (< (overlay-start a) (overlay-start b))))
-               :key #'overlay-start))
+                     (lambda (a b)
+                       (< (funcall prompt-start a)
+                          (funcall prompt-start b))))
+               :key prompt-start))
          (n (length ovs)))
     (unless ovs (user-error "No pending tool calls in this buffer"))
     (let* ((pos (point))
@@ -602,15 +618,18 @@ that `gptel-tool-call-actions-map' is active there."
            ;; With a positive ARG start after point; with a negative one,
            ;; start before it so repeated backward jumps keep moving.
            (base (if forward
-                     (or (cl-position-if (lambda (o) (> (overlay-start o) pos)) ovs)
+                     (or (cl-position-if
+                          (lambda (o) (> (funcall prompt-start o) pos))
+                          ovs)
                          0)
-                   (or (cl-position-if (lambda (o) (< (overlay-start o) pos))
-                                       ovs :from-end t)
+                   (or (cl-position-if
+                        (lambda (o) (< (funcall prompt-start o) pos))
+                        ovs :from-end t)
                        (1- n))))
            (idx (mod (+ base (if forward (1- arg) (1+ arg))) n))
            (ov (nth idx ovs))
-           (beg (overlay-start ov))
-           (end (overlay-end ov)))
+           (beg (funcall prompt-start ov))
+           (end (overlay-end (my/gptel--pending-tool-call-prompt ov))))
       (goto-char beg)
       (when (< beg end)
         (pulse-momentary-highlight-region beg end))
