@@ -42,7 +42,7 @@
                 "RET" 'gptel-end-of-response
                 "n"   'gptel-end-of-response
                 "p"   'gptel-beginning-of-response
-                "j"  'my/gptel-jump-to-pending-tool-call)
+                "c"  'my/gptel-jump-to-pending-tool-call)
               my-pager-map))
         (scrolling
          (propertize  "SCRL" 'face '(:inherit highlight))))

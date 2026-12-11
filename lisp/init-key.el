@@ -424,7 +424,7 @@ current window."
                       (setq mode-line-format
                             (delete scrolling mode-line-format)))))))))
 
-(global-set-keys '(("C-c SPC" . my/easy-page)))
+;; (global-set-keys '(("C-c SPC" . my/easy-page)))
 
 ;;; consult
 (global-set-keys
