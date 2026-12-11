@@ -69,12 +69,6 @@
     gif-screencast
     keycast
     (cal-china-x :host github :repo "xwl/cal-china-x")
-    consult-gh
-    consult-gh-forge
-    (blink-search
-     :host github
-     :repo "manateelazycat/blink-search"
-     :files (:defaults "*.el" "*.py" "backend" "core" "icons"))
     (backup-walker :host github :repo "liyingzhi/backup-walker")
     casual
     casual-symbol-overlay

@@ -20,7 +20,6 @@
         (compilation-mode . normal)
         (message-mode . normal)
         (messages-buffer-mode . normal)
-        (blink-search-mode . insert)
         (color-rg-mode . insert)
         (rg-mode . insert)
         (lsp-bridge-ref-mode . insert)

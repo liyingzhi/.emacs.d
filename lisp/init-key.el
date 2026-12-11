@@ -368,10 +368,6 @@ current window."
    ("M-s P" . project-find-regexp)))
 
 (lazy-load-global-keys
- '(("M-s s" . blink-search))
- "init-blink-search")
-
-(lazy-load-global-keys
  '(("M-s B" . webjump))
  "init-webjump")
 

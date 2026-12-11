@@ -32,12 +32,6 @@
 (add-hook 'project-find-functions #'my/project-try-local)
 (add-hook 'project-find-functions #'rc/find-root-for-eglot-for-clj)
 
-;;;###autoload
-(defun project-blink-search ()
-  (interactive)
-  (let ((default-directory (project-root-path)))
-    (blink-search)))
-
 ;;; project-prefix-map
 ;; (defalias 'project-prefix-map project-prefix-map)
 
@@ -115,8 +109,7 @@
     ("=" "format" projection-format-project)
     ("r" "Rsync" rsync-project-dispatch)
     ("t" "Term" project-term)
-    ("s" "Eshell" project-eshell)
-    ("S" "Blink search" project-blink-search )]]
+    ("s" "Eshell" project-eshell)]]
   [("q" "Quit" transient-quit-all)])
 
 (provide 'init-project)
