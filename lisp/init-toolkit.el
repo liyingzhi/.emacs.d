@@ -26,6 +26,7 @@
 
 ;;; Code:
 
+(require 'transient)
 (require 'thing-edit)
 (require 'move-text)
 (require 'delete-block)
@@ -56,23 +57,22 @@
   (interactive)
   (scroll-down 1))
 
-(one-key-create-menu
- "TOOL-KIT"
- '(
-   ;; open-newline.
-   (("b" . "Open newline below") . open-newline-below)
-   (("a" . "Open newline above") . open-newline-above)
-   ;; move-text.
-   (("d" . "Move text down") . move-text-down)
-   (("u" . "Move text up") . move-text-up)
-   ;; duplicate-line.
-   (("n" . "Duplicate below") . duplicate-line-or-region-below)
-   (("p" . "Duplicate above") . duplicate-line-or-region-above)
-   (("N" . "Duplicate below comment") . duplicate-line-below-comment)
-   (("P" . "Duplicate above comment") . duplicate-line-above-comment)
-   (("O" . "comment or uncomment") . comment-or-uncomment-region)
-   )
- t)
+(transient-define-prefix tool-kit-tmenu ()
+  "Tool kit menu."
+  [["Newline"
+    ("b" "Open newline below"          open-newline-below)
+    ("a" "Open newline above"          open-newline-above)]
+   ["Move text"
+    ("d" "Move text down"              move-text-down)
+    ("u" "Move text up"                move-text-up)]
+   ["Duplicate"
+    ("n" "Duplicate below"             duplicate-line-or-region-below)
+    ("p" "Duplicate above"             duplicate-line-or-region-above)
+    ("N" "Duplicate below comment"     duplicate-line-below-comment)
+    ("P" "Duplicate above comment"     duplicate-line-above-comment)]
+   ["Comment"
+    ("O" "Comment or uncomment"        comment-or-uncomment-region)]]
+  [("q" "Quit" transient-quit-one)])
 ;;; sticker
 ;; Refs: https://github.com/karthink/.emacs.d/blob/master/lisp/utilities.el
 (defvar sticker-list nil

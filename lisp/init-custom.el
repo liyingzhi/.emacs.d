@@ -155,16 +155,6 @@ is disabled."
   :group 'user
   :type 'boolean)
 
-(defcustom user/load-eaf nil
-  "Require init-eaf file."
-  :group 'user
-  :type 'boolean)
-
-(defcustom user/eaf-python-command "python"
-  "A python command for eaf use python package."
-  :group 'user
-  :type 'string)
-
 (defcustom user/load-email nil
   "Enable mu4e email module."
   :group 'user

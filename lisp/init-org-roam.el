@@ -2,6 +2,8 @@
 ;;; Commentary:
 ;;; Code:
 
+(require 'transient)
+
 (defconst *org-path* (concat user/org-base-dir-path "/roam/"))
 (setq org-roam-directory (file-truename *org-path*))
 
@@ -11,17 +13,19 @@
 (with-eval-after-load 'org-roam
   (org-roam-db-autosync-enable))
 
-(one-key-create-menu
- "Roam"
- '((("f" . "Find roam node") . org-roam-node-find)
-   (("c" . "Capture roam node") . org-roam-capture)
-   (("i" . "Insert roam node") . org-roam-node-insert)
-   (("u" . "Show roam ui") . org-roam-ui-open)
-   (("d" . "Capture roam dailies note") . org-roam-dailies-capture-today)
-   (("j" . "Show open or delete journal menu") . journal-transient)))
+(transient-define-prefix roam-tmenu ()
+  "Roam menu."
+  [["Roam"
+    ("f" "Find roam node"               org-roam-node-find)
+    ("c" "Capture roam node"            org-roam-capture)
+    ("i" "Insert roam node"             org-roam-node-insert)
+    ("u" "Show roam ui"                 org-roam-ui-open)
+    ("d" "Capture roam dailies note"    org-roam-dailies-capture-today)
+    ("j" "Journal menu"                 journal-transient)]]
+  [("q" "Quit" transient-quit-one)])
 
 (global-set-keys
- '(("C-c n r" . one-key-menu-roam)))
+ '(("C-c n r" . roam-tmenu)))
 
 (setq org-roam-capture-templates
       `(("d" "default" plain "%?"

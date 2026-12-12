@@ -70,19 +70,6 @@
   '(("j" . next-line)
     ("k" . previous-line)))
 
-;;;###autoload
-(defmacro lazy-one-key-create-menu (title &rest keybinds)
-  (let (one-key-key-alist)
-    (dolist (ele keybinds)
-      (when (plist-get ele :filename)
-        (autoload (plist-get ele :command) (plist-get ele :filename) nil t))
-      (push
-       (if (plist-get ele :run)
-           (cons (cons (plist-get ele :key) (plist-get ele :description)) (plist-get ele :run))
-         (cons (cons (plist-get ele :key) (plist-get ele :description)) (plist-get ele :command)))
-       one-key-key-alist))
-    `(one-key-create-menu ,title (quote ,one-key-key-alist))))
-
 (defun consult-fd-in-home ()
   "Search for files in the user's home directory using `consult-fd'.
 This command wraps `consult-fd', a file search utility that uses the fd program,
@@ -107,132 +94,114 @@ current window."
   (interactive)
   (switch-to-buffer "*scratch*"))
 
-(lazy-one-key-create-menu
- "Buffer"
- (:key "b" :description "Switch buffer" :command consult-buffer)
- (:key "B" :description "Switch buffer other window" :command consult-buffer-other-window)
- (:key "I" :description "ibuffer" :command ibuffer-refersh)
- (:key "j" :description "Magit buffer" :command consult-magit)
- (:key "k" :description "Kill buffer" :command kill-buffer-and-window)
- (:key "T" :description "Switch telega buffers" :command telega-switch-buffer :filename "init-telega")
- (:key "i" :description "Switch telega important chat" :command telega-switch-important-chat :filename "init-telega")
- (:key "t" :description "Switch telega chat" :command telega-chat-with :filename "init-telega")
- (:key "r" :description "Revert buffer" :command revert-buffer-quick)
- (:key "h" :description "bury buffer" :command bury-buffer)
- (:key "l" :description "unbury buffer" :command unbury-buffer)
- (:key "s" :description "Save buffer" :command save-buffer)
- (:key "S" :description "Switch *scratch* buffer" :command switch-*scratch*-buffer)
- (:key "c" :description "Clone indirect buffer OW" :command clone-indirect-buffer-other-window))
+;; Buffer menu is now bound directly under the "C-c b" prefix.
+(global-set-keys
+ '(("C-c b b" . ("Switch buffer" . consult-buffer))
+   ("C-c b B" . ("Switch buffer other window" . consult-buffer-other-window))
+   ("C-c b I" . ("ibuffer" . ibuffer-refersh))
+   ("C-c b j" . ("Magit buffer" . consult-magit))
+   ("C-c b k" . ("Kill buffer" . kill-buffer-and-window))
+   ("C-c b r" . ("Revert buffer" . revert-buffer-quick))
+   ("C-c b h" . ("bury buffer" . bury-buffer))
+   ("C-c b l" . ("unbury buffer" . unbury-buffer))
+   ("C-c b s" . ("Save buffer" . save-buffer))
+   ("C-c b S" . ("Switch *scratch* buffer" . switch-*scratch*-buffer))
+   ("C-c b c" . ("Clone indirect buffer OW" . clone-indirect-buffer-other-window))))
 
-(lazy-one-key-create-menu
- "FileAction"
- (:key "c" :description "Copy File name" :command +lizqwer/copy-file-name-to-clipboard :filename "init-func")
- (:key "C" :description "Copy this file to" :command bufferfile-copy :filename "init-bufferfile")
- (:key "p" :description "Copy File Path" :command +lizqwer/copy-file-path-to-clipboard :filename "init-func")
- (:key "d" :description "Delete this file" :command bufferfile-delete :filename "init-bufferfile")
- (:key "r" :description "Rename this file" :command bufferfile-rename :filename "init-bufferfile")
- (:key "b" :description "Browse this file" :command browse-this-file :filename "init-func")
- (:key "e" :description "Dired open" :command dired-do-open-default)
- (:key "a" :description "add file to gptel content" :command gptel-context-add))
+;; `telega' is only loaded when one of its commands is first used.
+(autoload 'telega-switch-buffer "init-telega" nil t)
+(autoload 'telega-switch-important-chat "init-telega" nil t)
+(autoload 'telega-chat-with "init-telega" nil t)
 
-(one-key-create-menu
- "File"
- '((("f" . "Find file") . find-file)
-   (("o" . "Find other file") . ff-find-other-file)
-   (("F" . "Find file other window") . find-file-other-window)
-   (("s" . "Fuzzy search") . consult-fd)
-   (("a" . "Action file") . one-key-menu-fileaction)
-   (("r" . "Recent file") . consult-recent-file)
-   (("h" . "Find in main dir") . (lambda ()
-                                   (interactive)
-                                   (ido-find-file-in-dir "~/")))
-   (("p" . "Find in project") . (lambda ()
-                                  (interactive)
-                                  (require 'project)
-                                  (ido-find-file-in-dir "~/MyProject")))
-   (("c" . "Find custom file") . find-custom-file)
-   (("i" . "Info file") . file-info-show)))
+(global-set-keys
+ '(("C-c b T" . ("Switch telega buffers" . telega-switch-buffer))
+   ("C-c b i" . ("Switch telega important chat" . telega-switch-important-chat))
+   ("C-c b t" . ("Switch telega chat" . telega-chat-with))))
+
+;; File menu is now bound directly, with the FileAction entries under the
+;; "C-c f a" prefix.
+(global-set-keys
+ '(("C-c f f" . ("Find file" . find-file))
+   ("C-c f o" . ("Find other file" . ff-find-other-file))
+   ("C-c f F" . ("Find file other window" . find-file-other-window))
+   ("C-c f s" . ("Fuzzy search" . consult-fd))
+   ("C-c f r" . ("Recent file" . consult-recent-file))
+   ("C-c f h" . ("Find in main dir" . (lambda ()
+                                        (interactive)
+                                        (ido-find-file-in-dir "~/"))))
+   ("C-c f p" . ("Find in project" . (lambda ()
+                                       (interactive)
+                                       (require 'project)
+                                       (ido-find-file-in-dir "~/MyProject"))))
+   ("C-c f c" . ("Find custom file" . find-custom-file))
+   ("C-c f i" . ("Info file" . file-info-show))))
+
+;; `bufferfile' is only loaded when one of its commands is first used.
+(autoload 'bufferfile-copy "init-bufferfile" nil t)
+(autoload 'bufferfile-delete "init-bufferfile" nil t)
+(autoload 'bufferfile-rename "init-bufferfile" nil t)
+
+;; Name the `C-c' menus in which-key, so it shows their titles instead of
+;; "+prefix" (the first seven used to be `one-key' menus).
+(which-key-add-key-based-replacements
+  "C-c a"   "Agenda"
+  "C-c b"   "Buffer"
+  "C-c d"   "Jump Dir"
+  "C-c f"   "File"
+  "C-c f a" "FileAction"
+  "C-c i"   "Insert"
+  "C-c j"   "Code"
+  "C-c l"   "Tab Bar"
+  "C-c o"   "Org"
+  "C-c p"   "Project"
+  "C-c s"   "Search"
+  "C-c T"   "Toggles"
+  "C-c u"   "Useful"
+  "C-c w"   "Window"
+  "C-c y"   "Yank"
+  "C-c z"   "Language")
+
+(global-set-keys
+ '(("C-c f a c" . ("Copy File name" . +lizqwer/copy-file-name-to-clipboard))
+   ("C-c f a C" . ("Copy this file to" . bufferfile-copy))
+   ("C-c f a p" . ("Copy File Path" . +lizqwer/copy-file-path-to-clipboard))
+   ("C-c f a d" . ("Delete this file" . bufferfile-delete))
+   ("C-c f a r" . ("Rename this file" . bufferfile-rename))
+   ("C-c f a b" . ("Browse this file" . browse-this-file))
+   ("C-c f a e" . ("Dired open" . dired-do-open-default))
+   ("C-c f a a" . ("add file to gptel content" . gptel-context-add))))
 
 
-(defmacro open-dir (path)
-  `(lambda ()
-     (interactive)
-     (find-file ,path)))
+;; Useful menu is now bound directly under the "C-c u" prefix (its old leader
+;; key), so `SPC u <key>' keeps working through the `C-c' leader map.
+;; `init-peek' configures `peek-overlay-dwim' and is not loaded anywhere else.
+(autoload 'peek-overlay-dwim "init-peek" nil t)
 
-(one-key-create-menu
- "Directory"
- `((("h" . "Home Dir") . ,(open-dir "~/"))
-   (("c" . "Config Dir") . ,(open-dir "~/.emacs.d/"))
-   (("g" . "Github Dir") . ,(open-dir "~/github/"))
-   (("p" . "Project Dir") . ,(open-dir "~/MyProject/"))
-   (("d" . "Document Dir") . ,(open-dir "~/Documents/"))
-   (("s" . "Fuzzy search Dir") . consult-fd-dir)
-   (("v" . "Dirvish") . (lambda ()
-                          (interactive)
-                          (when user/dirvish
-                            (call-interactively #'dirvish-dwim))))
-   (("j" . "Dired jump") . dired-jump)
-   (("J" . "Dired jump other window") . dired-jump-other-window)))
-
-(one-key-create-menu
- "sort-tab"
- '((("n" . "Sort tab select next tab") . sort-tab-select-next-tab)
-   (("p" . "Sort tab select prev tab") . sort-tab-select-prev-tab)
-   (("c" . "Sort tab close current tab") . sort-tab-close-current-tab)
-   (("m" . "Sort tab close all mode tabs") . sort-tab-close-mode-tabs)))
-
-(one-key-create-menu
- "Git"
- '((("n" . "Next hunk") . diff-hl-next-hunk)
-   (("p" . "Previous hunk") . diff-hl-previous-hunk)
-   (("s" . "Show hunk") . diff-hl-show-hunk)
-   (("b" . "Blame") . magit-blame)))
-
-(lazy-one-key-create-menu
- "Useful"
- (:key "T" :description "Sdcv translate" :command sdcv-search-pointer+ :filename "init-sdcv")
- (:key "S" :description "Sudo edit find file" :command sudo-edit-find-file :filename "sudo-edit")
- (:key "e" :description "Toggle sdcv" :command lsp-bridge-toggle-sdcv-helper :filename "init-lsp-bridge")
- (:key "D" :description "Docker" :command docker)
- (:key "P" :description "peek code" :command peek-overlay-dwim :filename "init-peek")
- (:key "d" :description "Devdocs" :command devdocs-lookup)
- (:key "s" :description "screenshot" :command screenshot)
- (:key "C" :description "Insert color" :command my-insert-color-hex :filename "init-func")
- (:key "g" :description "gptel" :command gptel)
- (:key "G" :description "gptel menu" :command gptel-menu)
- (:key "r" :description "gptel-write" :command gptel-rewrite)
- (:key "h" :description "gptel aibo" :command gptel-aibo)
- (:key "H" :description "gptel agent" :command gptel-agent)
- (:key "a" :description "ai code / agent shell" :command (lambda ()
-                                                           (interactive)
-                                                           (if user/ai-code-interface
-                                                               (ai-code-menu)
-                                                             (agent-shell))))
- (:key "A" :description "agent shell" :command agent-shell)
- (:key "c" :description "gptel global chat" :command agental-global-chat)
- (:key "p" :description "gptel project chat" :command agental-project-chat)
- (:key "o" :description "Casual-main-tmenu" :command casual-editkit-main-tmenu)
- (:key "t" :description "llm task with gt engine" :command my/gt-ai-oneshot)
- (:key "I" :description "Up-down convert dispatch" :command my/string-convert-dispatch)
- (:key "j" :description "Calculator" :command calc))
-
-(lazy-one-key-create-menu
- "EAF"
- (:key "s" :description "monitor" :command eaf-open-system-monitor)
- (:key "j" :description "jupyter" :command eaf-open-jupyter)
- (:key "w" :description "Office" :command eaf-open-office)
- (:key "i" :description "idea-mindmap" :command eaf-create-mindmap)
- (:key "m" :description "Map" :command eaf-open-map)
- (:key "g" :description "eaf-git" :command eaf-open-git)
- (:key "d" :description "eaf-dired" :command eaf-open-in-file-manager)
- (:key "t" :description "pyqterminal" :command eaf-open-pyqterminal)
- (:key "b" :description "Browser" :command eaf-open-browser)
- (:key "B" :description "Browser" :command eaf-open-browser-other-window)
- (:key "h" :description "Browser-history" :command eaf-open-browser-with-history)
- (:key "o" :description "eaf-open" :command eaf-open)
- (:key "c" :description "music-online" :command eaf-open-cloud-music)
- (:key "l" :description "music-offline" :command eaf-open-music-player)
- (:key "n" :description "open mind elixir" :command eaf-open-mind-elixir))
+(global-set-keys
+ '(("C-c u S" . ("Sudo edit find file" . sudo-edit-find-file))
+   ("C-c u e" . ("Toggle sdcv" . lsp-bridge-toggle-sdcv-helper))
+   ("C-c u D" . ("Docker" . docker))
+   ("C-c u P" . ("peek code" . peek-overlay-dwim))
+   ("C-c u d" . ("Devdocs" . devdocs-lookup))
+   ("C-c u s" . ("screenshot" . screenshot))
+   ("C-c u C" . ("Insert color" . my-insert-color-hex))
+   ("C-c u g" . ("gptel" . gptel))
+   ("C-c u G" . ("gptel menu" . gptel-menu))
+   ("C-c u r" . ("gptel-write" . gptel-rewrite))
+   ("C-c u h" . ("gptel aibo" . gptel-aibo))
+   ("C-c u H" . ("gptel agent" . gptel-agent))
+   ("C-c u a" . ("ai code / agent shell" . (lambda ()
+                                             (interactive)
+                                             (if user/ai-code-interface
+                                                 (ai-code-menu)
+                                               (agent-shell)))))
+   ("C-c u A" . ("agent shell" . agent-shell))
+   ("C-c u c" . ("gptel global chat" . agental-global-chat))
+   ("C-c u p" . ("gptel project chat" . agental-project-chat))
+   ("C-c u o" . ("Casual-main-tmenu" . casual-editkit-main-tmenu))
+   ("C-c u t" . ("llm task with gt engine" . my/gt-ai-oneshot))
+   ("C-c u I" . ("Up-down convert dispatch" . my/string-convert-dispatch))
+   ("C-c u j" . ("Calculator" . calc))))
 
 (defun lsp-diagnostic ()
   (interactive)
@@ -244,8 +213,8 @@ current window."
        ('flycheck
         (call-interactively #'consult-flycheck))))
     ('lsp-bridge
-     (autoload #'one-key-menu-diagnostic "init-lsp-bridge" nil t)
-     (call-interactively #'one-key-menu-diagnostic))))
+     (autoload #'diagnostic-tmenu "init-lsp-bridge" nil t)
+     (call-interactively #'diagnostic-tmenu))))
 
 (defun lsp-rename ()
   (interactive)
@@ -303,41 +272,45 @@ current window."
     (message "lsp-bridge not support peek")))
 
 
-(lazy-one-key-create-menu
- "Code"
- (:key "f" :description "Format code" :command format-code-buffer :filename "init-format")
- (:key "d" :description "Diagnostic" :command lsp-diagnostic)
- (:key "r" :description "Lsp rename" :command lsp-rename)
- (:key "R" :description "Lsp restart" :command lsp-restart)
- (:key "a" :description "Lsp code action" :command lsp-code-action)
- (:key "s" :description "Lsp search symbol" :command lsp-search-symbol)
- (:key "p" :description "Code peek" :command code-peek)
- (:key "P" :description "Code ace peek" :command code-ace-peek)
- (:key "w" :description "Flyspell buffer" :command flyspell-buffer))
+;; Code menu is now bound directly under the "C-c j" prefix (its old leader
+;; key), so `SPC j <key>' keeps working through the `C-c' leader map.
+;; `init-format' is not required anywhere else, so keep it lazy.
+(autoload 'format-code-buffer "init-format" nil t)
 
-(lazy-one-key-create-menu
- "Org"
- (:key "c" :description "Open org capture" :command org-capture :filename "init-org")
- ;; (:key "a" :description "Open org agenda" :command one-key-menu-agenda :filename "init-org")
- (:key "l" :description "Org store link" :command org-store-link :filename "init-org")
- (:key "i" :description "Org insert link dwim" :command ar/org-insert-link-dwim :filename "init-org")
- (:key "s" :description "Org search" :command consult-notes)
- ;; (:key "r" :description "Org roam" :command one-key-menu-roam)
- (:key "p" :description "Org dslide-desk" :command my/dslide-deck-start-dwim)
- (:key "P" :description "Org present" :command arg-toggle-presentation :filename "init-org-presentation")
- (:key "o" :description "Org olivetti" :command ews-olivetti)
- (:key "t" :description "Org toggle" :command transient-org-toggles)
- (:key "T" :description "Vterm" :command multi-vterm-open :filename "multi-vterm")
- (:key "m" :description "Media note" :command org-media-note-show-interface)
- (:key "d" :description "Denote" :command denote-open-or-create))
+(global-set-keys
+ '(("C-c j f" . ("Format code" . format-code-buffer))
+   ("C-c j d" . ("Diagnostic" . lsp-diagnostic))
+   ("C-c j r" . ("Lsp rename" . lsp-rename))
+   ("C-c j R" . ("Lsp restart" . lsp-restart))
+   ("C-c j a" . ("Lsp code action" . lsp-code-action))
+   ("C-c j s" . ("Lsp search symbol" . lsp-search-symbol))
+   ("C-c j p" . ("Code peek" . code-peek))
+   ("C-c j P" . ("Code ace peek" . code-ace-peek))
+   ("C-c j w" . ("Flyspell buffer" . flyspell-buffer))))
 
-(lazy-one-key-create-menu
- "Insert"
- (:key "i" :description "Insert import" :command insert-import :filename "init-func")
- (:key "j" :description "Insert json to type" :command quicktype)
- (:key "t" :description "Insert hl-todo key" :command hl-todo-insert)
- (:key "e" :description "Insert org emphasize" :command org-emphasize)
- (:key "w" :description "Insert org url link" :command org-web-tools-insert-link-for-url))
+;; Org menu is now bound directly under the "C-c o" prefix.
+(global-set-keys
+ '(("C-c o c" . ("Open org capture" . org-capture))
+   ("C-c o l" . ("Org store link" . org-store-link))
+   ("C-c o i" . ("Org insert link dwim" . ar/org-insert-link-dwim))
+   ("C-c o s" . ("Org search" . consult-notes))
+   ("C-c o p" . ("Org dslide-desk" . my/dslide-deck-start-dwim))
+   ("C-c o P" . ("Org present" . arg-toggle-presentation))
+   ("C-c o o" . ("Org olivetti" . ews-olivetti))
+   ("C-c o t" . ("Org toggle" . transient-org-toggles))
+   ("C-c o T" . ("Vterm" . multi-vterm-open))
+   ("C-c o m" . ("Media note" . org-media-note-show-interface))
+   ("C-c o d" . ("Denote" . denote-open-or-create))))
+
+;; Insert menu is now bound directly under the "C-c i" prefix (its old leader
+;; key and its meow insert-state key), so `SPC i <key>' keeps working through
+;; the `C-c' leader map.
+(global-set-keys
+ '(("C-c i i" . ("Insert import" . insert-import))
+   ("C-c i j" . ("Insert json to type" . quicktype))
+   ("C-c i t" . ("Insert hl-todo key" . hl-todo-insert))
+   ("C-c i e" . ("Insert org emphasize" . org-emphasize))
+   ("C-c i w" . ("Insert org url link" . org-web-tools-insert-link-for-url))))
 
 ;;; symbol-overlay and symbol-overlay-mc
 (global-set-keys
@@ -372,7 +345,7 @@ current window."
  "init-webjump")
 
 (lazy-load-global-keys
- '(("M-s G" . one-key-menu-google))
+ '(("M-s G" . google-tmenu))
  "init-google-this")
 
 (lazy-load-global-keys
@@ -439,14 +412,6 @@ current window."
    ("M-s f" . ("Search file in home" . consult-fd-in-home))
    ("M-s D" . ("Search dir" . consult-fd-dir))
    ("C-h C-e" . consult-symbol)))
-
-(defun my/one-key-menu-auto-popup-advice (fn)
-  (let ((one-key-popup-window t))
-    (funcall fn)))
-
-(advice-add 'one-key-menu-thing-edit :around #'my/one-key-menu-auto-popup-advice)
-(advice-add 'one-key-menu-mark-macro :around #'my/one-key-menu-auto-popup-advice)
-(advice-add 'one-key-menu-tool-kit :around #'my/one-key-menu-auto-popup-advice)
 
 (provide 'init-key)
 ;;; init-key.el ends here

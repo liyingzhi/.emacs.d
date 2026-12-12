@@ -10,6 +10,70 @@
 (setq meow-esc-delay 0.001)
 (setq meow-keypad-meta-prefix nil)
 (setq meow-keypad-leader-dispatch "C-c")
+
+;;; which-key labels for keypad popups
+
+;; meow asks which-key to display a disposable keymap of single keys, without
+;; the key sequence being typed, so `which-key-add-key-based-replacements'
+;; (see `init-key') never matches there.  Rename the labelled prefixes in that
+;; display copy; the real keymaps stay untouched.
+(defvar meow--keypad-keys)
+
+(declare-function meow--keypad-format-keys "meow-keypad" (&optional prompt))
+(declare-function which-key--maybe-replace "which-key" (key-binding))
+(declare-function which-key--create-buffer-and-show "which-key"
+                  (&optional prefix-keys from-keymap filter prefix-title))
+
+(defun my/which-key-keypad-prefix ()
+  "Return the key sequence the keypad is spelling out, e.g. \"C-c f\".
+At the first level, before any keypad key is typed, that is the leader
+dispatch itself."
+  (cond
+   ((bound-and-true-p meow--keypad-keys)
+    (ignore-errors (meow--keypad-format-keys)))
+   ((and (boundp 'meow-keypad-leader-dispatch)
+         (stringp meow-keypad-leader-dispatch))
+    meow-keypad-leader-dispatch)))
+
+(defun my/which-key-keypad-prefix-labels (keymap)
+  "Replace prefix descriptions in meow's keypad display KEYMAP.
+Look each prefix up in `which-key-replacement-alist' as if its full key
+sequence had been used, so key-based descriptions work in the keypad popup."
+  (let ((prefix (my/which-key-keypad-prefix)))
+    (when (and prefix (not (string-empty-p prefix))
+               (not (string-suffix-p "-" prefix)))
+      (let (changes)
+        (map-keymap
+         (lambda (event def)
+           (let* ((desc (cond ((keymapp def) "prefix")
+                              ((and (symbolp def) (commandp def))
+                               (symbol-name def))))
+                  (label (and desc
+                              (cdr-safe (which-key--maybe-replace
+                                         (cons (concat prefix " "
+                                                       (key-description
+                                                        (vector event)))
+                                               desc))))))
+             (when (and (stringp label) (not (string= label desc)))
+               (push (cons event (cons label def)) changes))))
+         keymap)
+        (dolist (change changes)
+          (define-key keymap (vector (car change)) (cdr change)))))))
+
+(defun my/which-key-keypad-prefix-labels-ad (orig &optional prefix-keys
+                                                  from-keymap filter prefix-title)
+  "Give meow keypad popups the prefix labels used elsewhere."
+  (when (and from-keymap (null prefix-keys)
+             (bound-and-true-p meow-keypad-mode))
+    (my/which-key-keypad-prefix-labels from-keymap))
+  (funcall orig prefix-keys from-keymap filter prefix-title))
+
+(with-eval-after-load 'which-key
+  (unless (advice-member-p #'my/which-key-keypad-prefix-labels-ad
+                           'which-key--create-buffer-and-show)
+    (advice-add 'which-key--create-buffer-and-show :around
+                #'my/which-key-keypad-prefix-labels-ad)))
+
 (setq meow-mode-state-list
       '((fundamental-mode . normal)
         (text-mode . normal)
@@ -34,8 +98,6 @@
         (difftastic-mode . motion)
         (biblio-selection-mode . motion)))
 
-(when user/load-eaf
-  (add-to-list 'meow-mode-state-list '(eaf-mode . motion)))
 ;; overwrite default j,k key function in motion state
 ;; (meow-motion-overwrite-define-key '("j" . dired-next-line))
 ;; (meow-motion-overwrite-define-key '("n" . "H-j"))
@@ -158,6 +220,10 @@ its prefix with Embark; otherwise report that KEY-SEQUENCE is undefined."
 
 ;; meow while translate i into TAB
 (keymap-unset goto-map "TAB")
+
+;; `init-markmacro' is not required at startup, keep its menu lazy.
+(autoload 'markmacro-tmenu "init-markmacro" nil t)
+
 (keymap-sets goto-map
   '(("f" . find-file-at-point)
     ("F" . find-file-at-point-other-window)
@@ -171,12 +237,18 @@ its prefix with Embark; otherwise report that KEY-SEQUENCE is undefined."
     ("I" . consult-imenu-multi)
     ("b" . consult-bookmark)
     ("e" . my/copy-select-utils-dispatch)
-    ("E" . one-key-menu-thing-edit)
-    ("G" . one-key-menu-mark-macro)
-    ("T" . one-key-menu-tool-kit)
+    ("E" . thing-edit-tmenu)
+    ("G" . markmacro-tmenu)
+    ("T" . tool-kit-tmenu)
     ("c" . my/string-case-cycle-auto)
     ("C" . my/string-convert-dispatch)
     ("O" . casual-editkit-main-tmenu)))
+
+;; Name the transients that replace the old one-key menus in this map.
+(which-key-add-key-based-replacements
+  "M-g E" "Thing Edit"
+  "M-g G" "Mark Macro"
+  "M-g T" "Tool Kit")
 
 (defvar-keymap find-map
   :doc "Keymap for find commands."
@@ -198,33 +270,18 @@ its prefix with Embark; otherwise report that KEY-SEQUENCE is undefined."
 
   (meow-leader-define-key
    '("w" . hydra-window/body)
-   '("u" . one-key-menu-useful)
-   '("j" . one-key-menu-code)
    '("s" . "M-s")
-   '("f" . one-key-menu-file)
-   '("b" . one-key-menu-buffer)
-   '("o" . one-key-menu-org)
-   ;; '("v" . one-key-menu-sort-tab)
    '("v" . git-dispatch)
-   ;; '("l" . one-key-menu-workspace)
    '("z" . hydra-language/body)
-   '("d" . hydra-jump-dir/body)
-   '("i" . one-key-menu-insert))
+   '("d" . hydra-jump-dir/body))
 
   (lazy-meow-leader-define-key
    '(("p" . project-dispatch) "init-project"))
-
-  (when user/load-eaf
-    (meow-leader-define-key
-     '("e" . one-key-menu-eaf)))
 
   (meow-leader-define-key
    '("2" . split-window-below)
    '("3" . split-window-horizontally)
    '("0" . delete-window))
-
-  (meow-define-keys 'insert
-    '("C-c i" . one-key-menu-insert))
 
   (meow-normal-define-key
    '("0" . meow-expand-0)

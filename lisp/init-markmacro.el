@@ -27,31 +27,31 @@
 ;;; Code:
 
 (require 'markmacro)
+(require 'transient)
 
-(one-key-create-menu
- "MARK-MACRO"
- '(
-   (("w" . "Mark word") . markmacro-mark-words) ;标记当前符号的单词或者选中区域的单词
-   (("s" . "Mark symbol") . markmacro-mark-symbols) ;标记当前符号
-   (("l" . "Mark line") . markmacro-mark-lines)     ;标记非空行
-   (("c" . "Mark char") . markmacro-mark-chars)     ;标记当前字符
-   (("p" . "Mark parameters") . markmacro-mark-parameters) ;标记参数
-   (("i" . "Mark imenu") . markmacro-mark-imenus) ;标记函数或变量
-
-   (("G" . "Secondary region set") . markmacro-secondary-region-set) ;设置二级选中区域
-   (("j" . "Secondary region mark cursor") . markmacro-secondary-region-mark-cursors) ;标记二级选中区域内的光标对象
-
-   (("a" . "Apply all") . markmacro-apply-all)
-   (("e" . "Apply all except first") . markmacro-apply-all-except-first)
-
-   (("R" . "Rect set") . markmacro-rect-set)
-   (("C" . "Rect mark column") . markmacro-rect-mark-columns)
-   (("S" . "Rect mark symbol") . markmacro-rect-mark-symbols)
-   (("D" . "Rect delete") . markmacro-rect-delete)
-   (("r" . "Rect replace") . markmacro-rect-replace)
-   (("I" . "Rect insert") . markmacro-rect-insert)
-   )
- t)
+(transient-define-prefix markmacro-tmenu ()
+  "Mark macro menu."
+  [["Mark"
+    ("w" "Mark words"                        markmacro-mark-words)
+    ("s" "Mark symbols"                      markmacro-mark-symbols)
+    ("l" "Mark lines"                        markmacro-mark-lines)
+    ("c" "Mark chars"                        markmacro-mark-chars)
+    ("p" "Mark parameters"                   markmacro-mark-parameters)
+    ("i" "Mark imenus"                       markmacro-mark-imenus)]
+   ["Apply"
+    ("a" "Apply all"                         markmacro-apply-all)
+    ("e" "Apply all except first"            markmacro-apply-all-except-first)]]
+  [["Secondary region"
+    ("G" "Set secondary region"              markmacro-secondary-region-set)
+    ("j" "Mark cursors in secondary region"  markmacro-secondary-region-mark-cursors)]
+   ["Rectangle"
+    ("R" "Set rectangle"                     markmacro-rect-set)
+    ("C" "Mark rectangle columns"            markmacro-rect-mark-columns)
+    ("S" "Mark rectangle symbols"            markmacro-rect-mark-symbols)
+    ("D" "Delete rectangle"                  markmacro-rect-delete)
+    ("r" "Replace rectangle"                 markmacro-rect-replace)
+    ("I" "Insert rectangle"                  markmacro-rect-insert)]]
+  [("q" "Quit" transient-quit-one)])
 
 (provide 'init-markmacro)
 ;;; init-markmacro.el ends here

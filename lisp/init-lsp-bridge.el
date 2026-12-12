@@ -1,3 +1,5 @@
+(require 'transient)
+
 (when user/java-lsp
   (require 'lsp-bridge-jdtls)
   (setq lsp-bridge-enable-auto-import t))
@@ -117,11 +119,13 @@
     ("TAB" . +lsp-complete)
     ("<tab>" . +lsp-complete)))
 
-(one-key-create-menu
- "Diagnostic"
- '((("n" . "Next diagnostic") . lsp-bridge-diagnostic-jump-next)
-   (("p" . "Previous diagnostic") . lsp-bridge-diagnostic-jump-prev)
-   (("l" . "Show all diagnostic") . lsp-bridge-diagnostic-list)))
+(transient-define-prefix diagnostic-tmenu ()
+  "Diagnostic menu."
+  [["Diagnostic"
+    ("n" "Next diagnostic"              lsp-bridge-diagnostic-jump-next)
+    ("p" "Previous diagnostic"          lsp-bridge-diagnostic-jump-prev)
+    ("l" "Show all diagnostic"          lsp-bridge-diagnostic-list)]]
+  [("q" "Quit" transient-quit-one)])
 
 (global-lsp-bridge-mode)
 

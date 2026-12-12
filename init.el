@@ -18,8 +18,7 @@
     pretty-mode
     doom-themes
 
-    (lazy-load :host github :repo "manateelazycat/lazy-load")
-    (one-key :host github :repo "manateelazycat/one-key")))
+    (lazy-load :host github :repo "manateelazycat/lazy-load")))
 
 (packages! *package-early-install-list*)
 
@@ -32,7 +31,6 @@
 ;;; init
 (require 'init-startup)
 (require 'lazy-load)
-(require 'one-key)
 
 ;; 启动必须加载
 ;; Need install packages
@@ -147,9 +145,6 @@
 
 (when user/mms
   (require 'init-mms))
-
-(when user/load-eaf
-  (require 'init-eaf))
 
 (when user/load-elfeed
   (require 'init-elfeed))
