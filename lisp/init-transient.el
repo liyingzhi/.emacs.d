@@ -197,123 +197,94 @@ IS-YES when non-nil skips the `yes-or-no-p' confirmation."
         (funcall command pkg))
       (message "%s finished for: %s" prompt (string-join packages ", ")))))
 
+(defmacro straight-menu-command (name action prompt &optional is-yes)
+  "Define NAME as a command running straight ACTION.
+ACTION is the suffix after \"straight-\".  PROMPT is asked before
+running unless IS-YES is non-nil."
+  `(defun ,name ()
+     ,(format "Run `straight-%s'." action)
+     (interactive)
+     (+lizqwer/straight-action ,action ,prompt ,is-yes)))
+
+(defmacro straight-menu-command-multi (name action prompt filter &optional is-yes)
+  "Define NAME as a command running straight ACTION on several packages.
+ACTION is the suffix after \"straight-\".  PROMPT is used for the
+`completing-read-multiple' prompt and the confirmation question.
+FILTER keeps only matching recipes; IS-YES skips the confirmation."
+  `(defun ,name ()
+     ,(format "Run `straight-%s' on selected packages." action)
+     (interactive)
+     (+lizqwer/straight-action-multi ,action ,prompt ,filter ,is-yes)))
+
+(straight-menu-command straight-menu-check-all "check-all" "straight-check-all" t)
+(straight-menu-command straight-menu-check-package "check-package" "straight-check-package" t)
+(straight-menu-command straight-menu-rebuild-all "rebuild-all" "straight-rebuild-all")
+(straight-menu-command straight-menu-rebuild-package "rebuild-package" "straight-rebuild-package")
+(straight-menu-command straight-menu-fetch-all "fetch-all" "straight-fetch-all")
+(straight-menu-command-multi straight-menu-fetch-packages "fetch-package"
+                             "Fetch packages" #'straight--installed-p t)
+(straight-menu-command straight-menu-pull-all "pull-all" "straight-pull-all")
+(straight-menu-command-multi straight-menu-pull-packages "pull-package"
+                             "Pull packages" #'straight--installed-p t)
+(straight-menu-command straight-menu-push-all "push-all" "straight-push-all")
+(straight-menu-command straight-menu-push-package "push-package" "straight-push-package")
+(straight-menu-command straight-menu-merge-all "merge-all" "straight-merge-all")
+(straight-menu-command straight-menu-merge-package "merge-package" "straight-merge-package")
+(straight-menu-command straight-menu-normalize-all "normalize-all" "straight-normalize-all")
+(straight-menu-command straight-menu-normalize-package
+                       "normalize-package" "straight-normalize-package")
+(straight-menu-command straight-menu-freeze "freeze" "straight-freeze")
+(straight-menu-command straight-menu-thaw "thaw" "straight-thaw")
+(straight-menu-command straight-menu-start-watcher "watcher-start" "straight-watcher-start")
+(straight-menu-command straight-menu-quit-watcher "watcher-quit" "straight-watcher-quit")
+(straight-menu-command straight-menu-get-recipe "get-recipe" "straight-get-recipe" t)
+(straight-menu-command straight-menu-pull-recipes
+                       "pull-recipe-repositories" "straight-pull-recipe-repositories")
+(straight-menu-command straight-menu-visit-package "visit-package" "straight-visit-package" t)
+(straight-menu-command straight-menu-visit-website
+                       "visit-package-website" "straight-visit-package-website" t)
+(straight-menu-command straight-menu-use-package "use-package" "straight-use-package")
+(straight-menu-command straight-menu-remove-unused-repos
+                       "remove-unused-repos" "straight-remove-unused-repos")
+(straight-menu-command straight-menu-prune-build "prune-build" "straight-prune-build")
+
 (transient-define-prefix straight-dispatch ()
   "Straight package manager menu."
   :transient-non-suffix 'transient--do-stay
   [["Check & Rebuild"
-    ("c" "check all" (lambda ()
-                       (interactive)
-                       (+lizqwer/straight-action "check-all" "straight-check-all" t))
-     :transient t)
-    ("C" "check package" (lambda ()
-                           (interactive)
-                           (+lizqwer/straight-action "check-package" "straight-check-package" t))
-     :transient t)
-    ("r" "rebuild all" (lambda ()
-                         (interactive)
-                         (+lizqwer/straight-action "rebuild-all" "straight-rebuild-all"))
-     :transient t)
-    ("R" "rebuild package" (lambda ()
-                             (interactive)
-                             (+lizqwer/straight-action "rebuild-package"
-                                                       "straight-rebuild-package"))
-     :transient t)]
+    ("c" "check all" straight-menu-check-all :transient t)
+    ("C" "check package" straight-menu-check-package :transient t)
+    ("r" "rebuild all" straight-menu-rebuild-all :transient t)
+    ("R" "rebuild package" straight-menu-rebuild-package :transient t)]
    ["Fetch & Pull"
-    ("f" "fetch all" (lambda ()
-                       (interactive)
-                       (+lizqwer/straight-action "fetch-all" "straight-fetch-all"))
-     :transient t)
-    ("F" "fetch packages" (lambda ()
-                            (interactive)
-                            (+lizqwer/straight-action-multi "fetch-package" "Fetch packages"
-                                                            #'straight--installed-p t))
-     :transient t)
-    ("p" "pull all" (lambda ()
-                      (interactive)
-                      (+lizqwer/straight-action "pull-all" "straight-pull-all"))
-     :transient t)
-    ("P" "pull packages" (lambda ()
-                           (interactive)
-                           (+lizqwer/straight-action-multi "pull-package" "Pull packages"
-                                                           #'straight--installed-p t))
-     :transient t)]
+    ("f" "fetch all" straight-menu-fetch-all :transient t)
+    ("F" "fetch packages" straight-menu-fetch-packages :transient t)
+    ("p" "pull all" straight-menu-pull-all :transient t)
+    ("P" "pull packages" straight-menu-pull-packages :transient t)]
    ["Push & Merge"
-    ("u" "push all" (lambda ()
-                      (interactive)
-                      (+lizqwer/straight-action "push-all" "straight-push-all"))
-     :transient t)
-    ("U" "push package" (lambda ()
-                          (interactive)
-                          (+lizqwer/straight-action "push-package" "straight-push-package"))
-     :transient t)
-    ("m" "merge all" (lambda ()
-                       (interactive)
-                       (+lizqwer/straight-action "merge-all" "straight-merge-all"))
-     :transient t)
-    ("M" "merge package" (lambda ()
-                           (interactive)
-                           (+lizqwer/straight-action "merge-package" "straight-merge-package"))
-     :transient t)]
+    ("u" "push all" straight-menu-push-all :transient t)
+    ("U" "push package" straight-menu-push-package :transient t)
+    ("m" "merge all" straight-menu-merge-all :transient t)
+    ("M" "merge package" straight-menu-merge-package :transient t)]
    ["Normalize & Versions"
-    ("n" "normalize all" (lambda ()
-                           (interactive)
-                           (+lizqwer/straight-action "normalize-all" "straight-normalize-all"))
-     :transient t)
-    ("N" "normalize package" (lambda ()
-                               (interactive)
-                               (+lizqwer/straight-action "normalize-package"
-                                                         "straight-normalize-package"))
-     :transient t)
-    ("v" "freeze" (lambda ()
-                    (interactive)
-                    (+lizqwer/straight-action "freeze-versions" "straight-freeze-versions"))
-     :transient t)
-    ("V" "thaw" (lambda ()
-                  (interactive)
-                  (+lizqwer/straight-action "thaw-versions" "straight-thaw-versions"))
-     :transient t)]
-   ["Watch & Prune"
-    ("w" "start watcher" (lambda ()
-                           (interactive)
-                           (+lizqwer/straight-action "watcher-start" "straight-watcher-start"))
-     :transient t)
-    ("W" "quit watcher" (lambda ()
-                          (interactive)
-                          (+lizqwer/straight-action "watcher-quit" "straight-watcher-quit"))
-     :transient t)
-    ("k" "prune build" (lambda ()
-                         (interactive)
-                         (+lizqwer/straight-action "prune-build" "straight-prune-build")))
-    ("l" "list overview" straight-overview)]
+    ("n" "normalize all" straight-menu-normalize-all :transient t)
+    ("N" "normalize package" straight-menu-normalize-package :transient t)
+    ("v" "freeze" straight-menu-freeze :transient t)
+    ("V" "thaw" straight-menu-thaw :transient t)]
    ["Recipe & Visit"
-    ("g" "get recipe" (lambda ()
-                        (interactive)
-                        (+lizqwer/straight-action "get-recipe" "straight-get-recipe" t)))
-    ("G" "pull recipes" (lambda ()
-                          (interactive)
-                          (+lizqwer/straight-action "pull-recipe-repositories"
-                                                    "straight-pull-recipe-repositories")))
-    ("o" "visit package" (lambda ()
-                           (interactive)
-                           (+lizqwer/straight-action "visit-package" "straight-visit-package" t)))
-    ("O" "visit website" (lambda ()
-                           (interactive)
-                           (+lizqwer/straight-action "visit-package-website"
-                                                     "straight-visit-package-website" t)))]
-   ["Package"
-    ("e" "use package" (lambda ()
-                         (interactive)
-                         (+lizqwer/straight-action "use-package" "straight-use-package"))
-     :transient t)
-    ("E" "remove unused repos" (lambda ()
-                                 (interactive)
-                                 (+lizqwer/straight-action "remove-unused-repos"
-                                                           "straight-remove-unused-repos")))]]
+    ("g" "get recipe" straight-menu-get-recipe)
+    ("G" "pull recipes" straight-menu-pull-recipes)
+    ("o" "visit package" straight-menu-visit-package)
+    ("O" "visit website" straight-menu-visit-website)]
+   ["Watch & Package"
+    ("w" "start watcher" straight-menu-start-watcher :transient t)
+    ("W" "quit watcher" straight-menu-quit-watcher :transient t)
+    ("e" "use package" straight-menu-use-package :transient t)
+    ("E" "remove unused repos" straight-menu-remove-unused-repos)]
+   ["Prune"
+    ("k" "prune build" straight-menu-prune-build :transient t)
+    ("l" "list overview" straight-overview)]]
   [("q" "Quit" transient-quit-one)])
-
-(global-set-keys
- '(("C-c T" . transient-toggles)
-   ("<f6>" . transient-toggles)))
 
 (provide 'init-transient)
 ;;; init-transient.el ends here
