@@ -46,32 +46,33 @@
 
 (add-hook 'quick-sdcv-mode-hook #'goto-address-mode)
 
-(pretty-hydra-define-e hydra-language
-  (:title "Language" :color amaranth :quit-key ("C-g" "q" "<escape>") :all-exit t)
-  ("Dict"
-   (("d" quick-sdcv-search-at-point "sdcv dict point")
-    ("D" quick-sdcv-search-input "sdcv dict Input")
-    ("f" fanyi-dwim2 "Fanyi Point")
-    ("F" fanyi-dwim "Fanyi Input"))
+;;; menu
+(require 'transient)
 
-   "English"
-   (("t" gt-translate "Show (en->zh) with taker")
-    ("b" gptel-translate-buffer "Translate (en->zh) buffer")
-    ("." gptel-translate-at-point "Translate (en->zh) at point")
-
-    ("e" (lambda ()
-           (interactive)
-           (activate-input-method default-input-method)
-           (call-interactively #'gptel-translate-to-english-insert))
-     "Insert (*->en) with prompt")
-    ("v" gt-speak "speak content around point"))
-
-   "Preset"
-   (("g" gt-translate-prompt "(en->zh) with taker & prompt")
-    ("G" gt-translate-prompt-with-simple-dict "(en->zh) with Input")
-    ("u" gt-use-text-utility "text utility")
-    ("k" gt-use-korean-gt "show (ko->zh) with taker")
-    ("s" gt-setup "gt setup"))))
+(transient-define-prefix language-dispatch ()
+  "Language tools menu."
+  [["Dict"
+    ("d" "sdcv dict point" quick-sdcv-search-at-point)
+    ("D" "sdcv dict input" quick-sdcv-search-input)
+    ("f" "fanyi point" fanyi-dwim2)
+    ("F" "fanyi input" fanyi-dwim)]
+   ["English"
+    ("t" "show (en->zh) with taker" gt-translate)
+    ("b" "translate (en->zh) buffer" gptel-translate-buffer)
+    ("." "translate (en->zh) at point" gptel-translate-at-point)
+    ("e" "insert (*->en) with prompt"
+     (lambda ()
+       (interactive)
+       (activate-input-method default-input-method)
+       (call-interactively #'gptel-translate-to-english-insert)))
+    ("v" "speak content around point" gt-speak)]
+   ["Preset"
+    ("g" "(en->zh) with taker & prompt" gt-translate-prompt)
+    ("G" "(en->zh) with input" gt-translate-prompt-with-simple-dict)
+    ("u" "text utility" gt-use-text-utility)
+    ("k" "show (ko->zh) with taker" gt-use-korean-gt)
+    ("s" "gt setup" gt-setup)]]
+  [("q" "Quit" transient-quit-one)])
 
 ;;; spell — load wucuo on first prog/text buffer instead of at startup
 (defun user/require-init-spell ()

@@ -524,68 +524,68 @@ prepended to the element after the #+HEADER: tag."
 
 (autoload #'oxr-insert-absolute-figure "oxr" nil t)
 
-(pretty-hydra-define hydra-org-template
-  (:title (pretty-hydra-title "Org Template" 'sucicon "nf-custom-orgmode" :face 'nerd-icons-green)
-          :color blue :quit-key ("q" "C-g"))
-  ("Basic"
-   (("a" (hot-expand "<a") "ascii")
-    ("c" (hot-expand "<c") "center")
-    ("C" (hot-expand "<C") "comment")
-    ("e" (hot-expand "<e") "example")
-    ("E" (hot-expand "<E") "export")
-    ("l" (hot-expand "<l") "latex")
-    ("x" (hot-expand "<q") "quote")
-    ("v" (hot-expand "<v") "verse")
-    ("b" (hot-expand "<s" "bash") "bash"))
-   "Head"
-   (("i" (hot-expand "<i") "index")
-    ("A" (hot-expand "<A") "ASCII")
-    ("I" (hot-expand "<I") "INCLUDE")
-    ("S" (insert "#+STARTUP: ") "Startup")
-    ("O" (insert "#+OPTIONS: ") "Options")
-
-    ("H" (yas-expand-snippet (yas-lookup-snippet "hugo")) "Hugo")
-
-    ("L" (hot-expand "<L") "LaTeX")
-    ("X" (yas-expand-snippet (yas-lookup-snippet "latex-chinese")) "Latex chinese")
-    ("pl" (insert "#+STARTUP: latexpreview ") "Latex Preview")
-    ("pc" (org-latex-preview-clear-cache) "Latex Preview Clear")
-    ("pi" (insert "#+STARTUP: showall inlineimages") "Showall and Image Preview")
-    ("Mb" (insert "#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/html-theme-bigblow.setup") "Html Bigblow Theme")
-    ("Mr" (insert "#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/html-theme-readtheorg.setup") "Html Readtheorg Theme")
-    ("Mn" (insert "#+HTML_HEAD: <link rel=\"stylesheet\" type=\"text/css\" href=\"http://gongzhitaao.org/orgcss/org.css\"/>") "Html Normal Css"))
-
-   "Source"
-   (("ss" (hot-expand "<s") "src")
-    ("se" (hot-expand "<s" "emacs-lisp") "emacs-lisp")
-    ("sp" (hot-expand "<s" "python") "python")
-    ("sP" (hot-expand "<s" "python :results output") "python with output")
-    ("sc" (hot-expand "<s" "c++") "c++")
-    ("sr" (hot-expand "<s" "rust") "rust")
-    ("sS" (hot-expand "<s" "sh") "sh")
-    ("sg" (hot-expand "<s" "go :imports '\(\"fmt\"\)") "golang")
-    ("sx" (hot-expand "<s" "xml") "xml")
-    ("sy" (hot-expand "<s" "yaml-ts") "yaml")
-    ("sh" (hot-expand "<h") "html"))
-   "Oxr"
-   (("f" oxr-insert-absolute-figure "Figure")
-    ("t" oxr-insert-table "Table")
-    ("on" oxr-insert-name "Name")
-    ("oe" oxr-insert-equation "Equation")
-    ("os" oxr-insert-section "Section"))
-   "Hugo"
-   (("hn" (hot-expand "<n") "sidenote")
-    ("ht" (org-insert-structure-template "typeit") "typeit")
-    ("ha" (org-insert-structure-template "alert") "alert")
-    ("hl" (org-insert-structure-template "lead") "lead"))
-   "Misc"
-   (("m" (hot-expand "<s" "mermaid :file chart.png") "mermaid")
-    ("u" (hot-expand "<s" "plantuml :file chart.png") "plantuml")
-    ("Y" (hot-expand "<s" "ipython :session :exports both :results raw drawer\n$0") "ipython")
-    ("G" (hot-expand "<s" "gnuplot :results output :file ./result.png") "gnuplot")
-    ("<" self-insert-command "ins"))))
-
 (require 'lib-transient)
+(pretty-transient-define-prefix transient-org-template ()
+  "Transient org template menu."
+  [["Basic"
+    ("a" "ascii" (hot-expand "<a"))
+    ("c" "center" (hot-expand "<c"))
+    ("C" "comment" (hot-expand "<C"))
+    ("e" "example" (hot-expand "<e"))
+    ("E" "export" (hot-expand "<E"))
+    ("l" "latex" (hot-expand "<l"))
+    ("x" "quote" (hot-expand "<q"))
+    ("v" "verse" (hot-expand "<v"))
+    ("b" "bash" (hot-expand "<s" "bash"))]
+   ["Head"
+    ("i" "index" (hot-expand "<i"))
+    ("A" "ASCII" (hot-expand "<A"))
+    ("I" "INCLUDE" (hot-expand "<I"))
+    ("S" "Startup" (insert "#+STARTUP: "))
+    ("O" "Options" (insert "#+OPTIONS: "))
+    ("H" "Hugo" (yas-expand-snippet (yas-lookup-snippet "hugo")))
+    ("L" "LaTeX" (hot-expand "<L"))
+    ("X" "Latex chinese" (yas-expand-snippet (yas-lookup-snippet "latex-chinese")))
+    ("pl" "Latex Preview" (insert "#+STARTUP: latexpreview "))
+    ("pc" "Latex Preview Clear" (org-latex-preview-clear-cache))
+    ("pi" "Showall and Image Preview" (insert "#+STARTUP: showall inlineimages"))
+    ("Mb" "Html Bigblow Theme"
+     (insert "#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/html-theme-bigblow.setup"))
+    ("Mr" "Html Readtheorg Theme"
+     (insert "#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/html-theme-readtheorg.setup"))
+    ("Mn" "Html Normal Css"
+     (insert "#+HTML_HEAD: <link rel=\"stylesheet\" type=\"text/css\" href=\"http://gongzhitaao.org/orgcss/org.css\"/>"))]
+   ["Source"
+    ("ss" "src" (hot-expand "<s"))
+    ("se" "emacs-lisp" (hot-expand "<s" "emacs-lisp"))
+    ("sp" "python" (hot-expand "<s" "python"))
+    ("sP" "python with output" (hot-expand "<s" "python :results output"))
+    ("sc" "c++" (hot-expand "<s" "c++"))
+    ("sr" "rust" (hot-expand "<s" "rust"))
+    ("sS" "sh" (hot-expand "<s" "sh"))
+    ("sg" "golang" (hot-expand "<s" "go :imports '\(\"fmt\"\)"))
+    ("sx" "xml" (hot-expand "<s" "xml"))
+    ("sy" "yaml" (hot-expand "<s" "yaml-ts"))
+    ("sh" "html" (hot-expand "<h"))]
+   ["Oxr"
+    ("f" "Figure" oxr-insert-absolute-figure)
+    ("t" "Table" oxr-insert-table)
+    ("on" "Name" oxr-insert-name)
+    ("oe" "Equation" oxr-insert-equation)
+    ("os" "Section" oxr-insert-section)]
+   ["Hugo"
+    ("hn" "sidenote" (hot-expand "<n"))
+    ("ht" "typeit" (org-insert-structure-template "typeit"))
+    ("ha" "alert" (org-insert-structure-template "alert"))
+    ("hl" "lead" (org-insert-structure-template "lead"))]
+   ["Misc"
+    ("m" "mermaid" (hot-expand "<s" "mermaid :file chart.png"))
+    ("u" "plantuml" (hot-expand "<s" "plantuml :file chart.png"))
+    ("Y" "ipython" (hot-expand "<s" "ipython :session :exports both :results raw drawer\n$0"))
+    ("G" "gnuplot" (hot-expand "<s" "gnuplot :results output :file ./result.png"))
+    ("<" "ins" self-insert-command)]]
+  [("q" "Quit" transient-quit-one)])
+
 (pretty-transient-define-prefix transient-org-toggles ()
   "Transient org menu."
   :transient-non-suffix 'transient--do-stay
@@ -693,7 +693,7 @@ OPEN and CLOSE. Otherwise, insert the delimiters with space for text in between.
               "Insert org template."
               (interactive)
               (if (or (region-active-p) (looking-back "^\s*" (line-beginning-position)))
-                  (hydra-org-template/body)
+                  (transient-org-template)
                 (self-insert-command 1))))
     (">" . transient-org-line-template)
     ("M-S-<return>" . org-meta-shift-return-auto)

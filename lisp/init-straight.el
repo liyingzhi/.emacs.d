@@ -128,7 +128,7 @@ unchanged."
 
 (with-eval-after-load 'straight-overview
   (keymap-binds straight-overview-mode-map
-    ("S" . hydra-straight-helper/body)
+    ("S" . straight-dispatch)
     ("s" . tabulated-list-sort)))
 
 (provide 'init-straight)

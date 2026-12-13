@@ -138,6 +138,7 @@
 (autoload #'gt-translate-prompt-with-simple-dict "lib-gt" nil t)
 (autoload #'gt-use-korean-gt "lib-gt" nil t)
 (autoload #'gt-use-text-utility "lib-gt" nil t)
+(autoload #'gt-setup "gt" nil t)
 (autoload #'my/gt-ai-oneshot "lib-gt" nil t)
 
 ;; for embark

@@ -269,11 +269,11 @@ its prefix with Embark; otherwise report that KEY-SEQUENCE is undefined."
    '("?" . meow-cheatsheet))
 
   (meow-leader-define-key
-   '("w" . hydra-window/body)
+   '("w" . window-dispatch)
    '("s" . "M-s")
    '("v" . git-dispatch)
-   '("z" . hydra-language/body)
-   '("d" . hydra-jump-dir/body))
+   '("z" . language-dispatch)
+   '("d" . jump-dir-dispatch))
 
   (lazy-meow-leader-define-key
    '(("p" . project-dispatch) "init-project"))

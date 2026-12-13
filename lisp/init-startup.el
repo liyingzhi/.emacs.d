@@ -21,11 +21,14 @@
 (add-to-list 'safe-local-eval-forms
              '(when user/hidden-outline (outline-hide-sublevels 2)))
 
-(add-list-to-list 'trusted-content
-                  (list
-                   (abbreviate-file-name (expand-file-name "lisp/" user-emacs-directory))
-                   (abbreviate-file-name (expand-file-name "lib/" user-emacs-directory))
-                   (abbreviate-file-name (expand-file-name "theme/" user-emacs-directory))))
+;; Batch sessions of some builds default `trusted-content' to :all, where
+;; `add-to-list' would signal.
+(unless (eq trusted-content :all)
+  (add-list-to-list 'trusted-content
+                    (list
+                     (abbreviate-file-name (expand-file-name "lisp/" user-emacs-directory))
+                     (abbreviate-file-name (expand-file-name "lib/" user-emacs-directory))
+                     (abbreviate-file-name (expand-file-name "theme/" user-emacs-directory)))))
 
 (setq current-time-list t)
 

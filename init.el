@@ -76,7 +76,6 @@
 ;; (require 'init-auto-save)
 (require 'init-super-save)
 
-(require 'init-hydra)
 (require 'init-calendar)
 (require 'init-ui)
 (require 'init-meow)

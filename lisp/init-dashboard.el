@@ -279,28 +279,28 @@ then calls `open-dashboard' to display it."
        (setq dashboard-recover-layout-p nil)))
 
 ;;; menu
-(pretty-hydra-define hydra-dashboard
-  (:title (pretty-hydra-title "Dashboard" 'mdicon "nf-md-view_dashboard")
-          :color pink :quit-key ("q" "C-g"))
-  ("Navigator"
-   (("S" hydra-straight-helper/body "straight manager" :exit t)
-    ("M" mason-manager "mason manager" :exit t)
-    ("H" mcp-hub "mcphub manager" :exit t)
-    ("C" find-custom-file "custom settings" :exit t)
-    ("I" find-init-file "init file" :exit t))
-   "Item"
-   (("RET" widget-button-press "open" :exit t)
-    ("<tab>" widget-forward "next")
-    ("C-i" widget-forward "next")
-    ("<backtab>" widget-backward "previous")
-    ("C-n" next-line "next line")
-    ("C-p" previous-line "previous  line"))
-   "Misc"
-   (("U" prepare-user-lisp "prepare user-lisp (C-u force)" :exit t)
-    ("<f2>" open-dashboard "open" :exit t)
-    ("g" my-dashboard-refresh "refresh" :exit t)
+(require 'transient)
 
-    ("Q" quit-dashboard "quit" :exit t))))
+(transient-define-prefix dashboard-dispatch ()
+  "Dashboard navigation menu."
+  [["Navigator"
+    ("S" "straight manager" straight-dispatch)
+    ("M" "mason manager" mason-manager)
+    ("H" "mcphub manager" mcp-hub)
+    ("C" "custom settings" find-custom-file)
+    ("I" "init file" find-init-file)]
+   ["Item"
+    ("RET" "open" widget-button-press)
+    ("TAB" "next" widget-forward :transient t)
+    ("<backtab>" "previous" widget-backward :transient t)
+    ("C-n" "next line" next-line :transient t)
+    ("C-p" "previous line" previous-line :transient t)]
+   ["Misc"
+    ("U" "prepare user-lisp (C-u force)" prepare-user-lisp)
+    ("<f2>" "open" open-dashboard)
+    ("g" "refresh" my-dashboard-refresh)
+    ("Q" "quit" quit-dashboard)]]
+  [("q" "Quit" transient-quit-one)])
 
 (global-set-keys
  '(("<f2>" . open-dashboard-from-other-buffer)))
@@ -309,7 +309,7 @@ then calls `open-dashboard' to display it."
   (keymap-binds dashboard-mode-map
     ("C" . find-custom-file)
     ("I" . find-init-file)
-    ("S" . hydra-straight-helper/body)
+    ("S" . straight-dispatch)
     ("L" . straight-overview)
     ("M" . mason-manager)
     ("n" . dashboard-next-line)
@@ -317,8 +317,8 @@ then calls `open-dashboard' to display it."
     ("H" . mcp-hub)
     ("<f2>" . open-dashboard)
     ("q" . quit-dashboard)
-    ("h" . hydra-dashboard/body)
-    ("?" . hydra-dashboard/body)
+    ("h" . dashboard-dispatch)
+    ("?" . dashboard-dispatch)
     ("g" . goto-map)))
 
 (defun dashboard-goto-recent-files ()

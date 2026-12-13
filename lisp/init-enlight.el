@@ -42,7 +42,7 @@
                  (require 'init-project)
                  (project-switch-project user-emacs-directory))
                "c")
-              ("Package" hydra-straight-helper/body "P")
+              ("Package" straight-dispatch "P")
               ("Restart" restart-emacs "R"))))
          "   "
          ,(enlight-menu

@@ -38,9 +38,7 @@
     xclip
     helpful
     which-key
-    treesit-auto
-    hydra
-    pretty-hydra))
+    treesit-auto))
 
 (defvar *package-tool-install-list*
   '((knockknock :host github :repo "konrad1977/knockknock")

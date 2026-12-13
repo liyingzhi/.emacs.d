@@ -60,7 +60,6 @@ Nil-safe for empty buffers."
         meow-keypad-mode-p
         meow-beacon-mode-p
 
-        rime-predicate-hydra-p
         rime-predicate-ace-window-p
 
         rime-predicate-prog-in-code-p

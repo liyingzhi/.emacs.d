@@ -134,6 +134,34 @@
     ("C-o" "casual-dired-tmenu" casual-dired-tmenu)]]
   [("q" "Quit" transient-quit-all)])
 
+(transient-define-prefix jump-dir-dispatch ()
+  "Jump to directory menu."
+  :transient-non-suffix 'transient--do-stay
+  [["Base"
+    ("t" "Trashed" trashed)
+    ("d" "Dirs" consult-dir)
+    ("n" "Denote-Dir"
+     (lambda ()
+       (interactive)
+       ;; (dired (denote-directories))
+       (denote-sort-dired ".*" denote-sort-dired-default-sort-component t nil)))
+    ("v" "Dirvish"
+     (lambda ()
+       (interactive)
+       (when user/dirvish
+         (call-interactively #'dirvish-dwim))))
+    ("z" "Zoxide Dirs" my/dired-jump-with-zoxide)]
+   ["Search"
+    ("s s" "Fuzzy search dir @Home"
+     (lambda ()
+       (interactive)
+       (consult-fd-dir)))
+    ("s n" "Fuzzy search file @Notes" consult-notes)
+    ("s d" "Fuzzy search content @Denote" consult-denote-find)
+    ("j" "Dired jump" dired-jump)
+    ("J" "Dired jump other window" dired-jump-other-window)]]
+  [("q" "Quit" transient-quit-one)])
+
 ;;; Flat Dired compatibility with Dirvish
 ;; Dirvish advises `dired-noselect' and assumes its argument is always a real
 ;; directory.  `prot-dired-search-flat-list[-since-days]' create "virtual"
