@@ -62,7 +62,11 @@ sequence had been used, so key-based descriptions work in the keypad popup."
 
 (defun my/which-key-keypad-prefix-labels-ad (orig &optional prefix-keys
                                                   from-keymap filter prefix-title)
-  "Give meow keypad popups the prefix labels used elsewhere."
+  "Around advice for `which-key--create-buffer-and-show'.
+When meow's keypad is active and showing a full keymap (no
+PREFIX-KEYS given), first rewrite KEYMAP with prefix labels from
+`which-key-replacement-alist' via
+`my/which-key-keypad-prefix-labels', then call ORIG."
   (when (and from-keymap (null prefix-keys)
              (bound-and-true-p meow-keypad-mode))
     (my/which-key-keypad-prefix-labels from-keymap))
@@ -168,22 +172,23 @@ FILENAME the feature or file to load on demand.  See
       (autoload func filename nil t)
       (meow-define-keys 'insert (cons key func)))))
 
-(with-eval-after-load 'embark
-  (defun my/meow-keypad-prefix-help-command (key-sequence)
-    "Handle undefined meow-keypad KEY-SEQUENCE.
+(defun my/meow-keypad-prefix-help-command (key-sequence)
+  "Handle undefined `meow-keypad' KEY-SEQUENCE.
 If KEY-SEQUENCE ends with the help character, browse the keymap bound to
 its prefix with Embark; otherwise report that KEY-SEQUENCE is undefined."
-    (if (not (string-suffix-p
-              (single-key-description help-char)
-              key-sequence))
-        (message "%s is undefined" key-sequence)
-      (let* ((prefix (replace-regexp-in-string "\\`\\(.+\\) .+\\'" "\\1" key-sequence))
-             (keymap (keymap-lookup
-                      (make-composed-keymap
-                       (current-active-maps t))
-                      prefix)))
-        (embark-bindings-in-keymap (define-keymap prefix keymap)))))
-  (setq meow-keypad-key-undefined-function #'my/meow-keypad-prefix-help-command))
+  (if (not (string-suffix-p
+            (single-key-description help-char)
+            key-sequence))
+      (message "%s is undefined hahha" key-sequence)
+    (let* ((prefix (replace-regexp-in-string "\\`\\(.+\\) .+\\'" "\\1" key-sequence))
+           (keymap (keymap-lookup
+                    (make-composed-keymap
+                     (current-active-maps t))
+                    prefix)))
+      (embark-bindings-in-keymap (define-keymap prefix keymap)))))
+
+(setq meow-keypad-key-undefined-function #'my/meow-keypad-prefix-help-command
+      meow-keypad-leader-transparent nil)
 
 (pcase user/lsp-client
   ('eglot
