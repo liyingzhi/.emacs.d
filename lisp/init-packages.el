@@ -21,7 +21,6 @@
     consult-dir
     consult-symbol
     bufferfile
-    file-info
     bufferlo
     embark
     embark-consult

@@ -135,7 +135,6 @@
  ("external-completion" . "97533a017162bb0029255a28f216bf14b13196b7")
  ("f.el" . "931b6d0667fe03e7bf1c6c282d6d8d7006143c52")
  ("fanyi.el" . "df91f2d69b7dbd9b7ebb8f54085aee74f22ad3f5")
- ("file-info.el" . "c20ab17ee23e7e1b07975cce9a3c2d5e3dff14f6")
  ("flx" . "4b1346eb9a8a76ee9c9dede69738c63ad97ac5b6")
  ("flx-rs" . "313bb342cec3b93b64dd00077d678e897a5990f4")
  ("flymake" . "e3939571a864bff84ed543bc267dff2619f331aa")

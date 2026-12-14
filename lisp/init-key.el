@@ -133,8 +133,7 @@ current window."
                                        (interactive)
                                        (require 'project)
                                        (ido-find-file-in-dir "~/MyProject"))))
-   ("C-c f c" . ("Find custom file" . find-custom-file))
-   ("C-c f i" . ("Info file" . file-info-show))))
+   ("C-c f c" . ("Find custom file" . find-custom-file))))
 
 ;; `bufferfile' is only loaded when one of its commands is first used.
 (autoload 'bufferfile-copy "init-bufferfile" nil t)
