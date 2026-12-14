@@ -28,11 +28,11 @@
 (require 'consult-omni-embark)
 
 (setq consult-omni-sources-modules-to-load
-      '(consult-omni-duckduckgo consult-omni-calc consult-omni-wikipedia consult-omni-gh))
+      '(consult-omni-duckduckgo consult-omni-calc consult-omni-wikipedia))
 (consult-omni-sources-load-modules)
 
 (setq consult-omni-default-search-engine "DuckDuckGo")
-(setq consult-omni-multi-sources '("calc" "DuckDuckGo API" "Wikipedia" "GitHub"))
+(setq consult-omni-multi-sources '("calc" "DuckDuckGo API" "Wikipedia"))
 
 (provide 'init-consult-omni)
 ;;; init-consult-omni.el ends here
