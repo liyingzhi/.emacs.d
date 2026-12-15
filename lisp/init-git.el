@@ -127,13 +127,17 @@
 
 (add-hook 'magit-mode-hook
           #'(lambda ()
-              (magit-wip-mode t)
-              (magit-delta-mode t)))
+              (magit-wip-mode t)))
 
 (with-eval-after-load 'magit
   (require 'forge)
   (transient-append-suffix 'magit-dispatch "M"
-    '("N" "Forge" forge-dispatch)))
+    '("N" "Forge" forge-dispatch))
+
+  (require 'magit-delta)
+  (transient-append-suffix 'magit-dispatch "N"
+    '("=" "Delta" magit-delta-mode))
+  (keymap-set magit-mode-map "=" #'magit-delta-mode))
 
 (if user/sidebar-magitblame
     ;; Make `magit-blame' always with sidebar style.

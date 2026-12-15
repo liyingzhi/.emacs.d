@@ -38,6 +38,10 @@
 
       super-save-all-buffers t)
 
+(setopt super-save-triggers '(magit-status
+                              unpackaged/magit-status
+                              unpackaged/magit-project-status))
+
 ;; (setopt super-save-triggers '(ace-window))
 
 ;; (add-list-to-list 'super-save-triggers
