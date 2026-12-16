@@ -148,6 +148,9 @@
 (when user/load-elfeed
   (require 'init-elfeed))
 
+(when user/load-twitter
+  (require 'init-twitter))
+
 ;; browse support
 (setq browse-url-browser-function
       (if sys/macp

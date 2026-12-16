@@ -165,6 +165,11 @@ is disabled."
   :group 'user
   :type 'boolean)
 
+(defcustom user/load-twitter nil
+  "Require init-twitter file."
+  :group 'user
+  :type 'boolean)
+
 (defcustom user/mms nil
   "Is use mms."
   :group 'user
