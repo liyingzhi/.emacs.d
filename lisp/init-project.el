@@ -105,7 +105,10 @@
     ("n s" "Show" denote-project-notes-show)
     ("n i" "Set id" denote-project-notes-set-identifier)]
    ["Other"
-    ("v" "Magit status (C-u: no delta)" unpackaged/magit-project-status)
+    ("v" "Magit status (C-u: delta)" unpackaged/magit-project-status)
+    ("V" "Magit status with delta" (lambda ()
+                                     (interactive)
+                                     (unpackaged/magit-project-status t)))
     ("=" "format" projection-format-project)
     ("r" "Rsync" rsync-project-dispatch)
     ("t" "Term" project-term)

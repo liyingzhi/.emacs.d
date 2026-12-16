@@ -80,16 +80,16 @@ command was called, go to its unstaged changes section."
   (unpackaged/open-magit-status #'magit-status))
 
 ;;;###autoload
-(defun unpackaged/magit-project-status (&optional no-delta)
+(defun unpackaged/magit-project-status (&optional delta)
   "Open a `magit-project-status' buffer.
 If a file was visited in the buffer that was active when this
 command was called, go to its unstaged changes section.
 
-By default `magit-delta-mode' is enabled for buffers opened by
-this invocation (when available).  With a prefix argument
-(NO-DELTA), skip delta mode."
+With a prefix argument (DELTA), enable `magit-delta-mode' for
+buffers opened by this invocation (when available).  By default
+delta mode is not used."
   (interactive "P")
-  (if (and (not no-delta) (fboundp 'magit-delta-mode))
+  (if (and delta (fboundp 'magit-delta-mode))
       (let ((enable-delta (lambda ()
                             (magit-delta-mode 1))))
         (add-hook 'magit-mode-hook enable-delta)
