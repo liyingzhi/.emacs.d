@@ -163,8 +163,20 @@
 
   (global-set-keys
    '(("C-c t" . ("Telega" . telega-prefix-map))
+     ("C-c l t" . ("Chat Tab" . tab-bar-switch-or-create-chat))))
 
-     ("C-c l t" . ("Chat Tab" . tab-bar-switch-or-create-chat)))))
+  ;;; enhance keymap priority
+  ;; To elevate an already-existing keymap instead of defining one,
+  ;; use `mode-keymap-priority'.  For example Telega's own
+  ;; `telega-webpage-mode-map' already binds these keys:
+  ;; (mode-keymap-priority telega-webpage-mode telega-webpage-mode-map)
+
+  (define-mode-keymap telega-webpage-mode my/telega-webpage-map
+                      :doc "Extra keymap for Telega buffers."
+                      "TAB" 'telega-button-forward
+                      "S-TAB" 'telega-button-backward
+                      "w" 'telega-webpage-browse-url
+                      "c" 'telega-webpage-copy-url))
 
 (when (and user/telega-start (display-graphic-p))
   (add-hook 'window-setup-hook

@@ -174,6 +174,38 @@ the key is unset with `keymap-global-unset' instead."
                (keymap-global-set key command)
              (keymap-global-unset key)))))))
 
+(defmacro mode-keymap-priority (mode keymap)
+  "Activate KEYMAP in buffers of MODE ahead of Meow's keymaps.
+MODE is a major or minor mode symbol.  KEYMAP is a symbol whose value is a
+keymap, and must not be quoted.  Activation goes through
+`emulation-mode-map-alists' guarded by a buffer-local variable that is set
+in MODE's hook, so the keymap only applies in buffers of that mode and
+stays active as long as the mode is on.  The entry is ordered before
+Meow's, so its bindings take precedence over Meow's normal-state keymap."
+  (let* ((name (symbol-name keymap))
+         (flag (intern (concat name "--enabled")))
+         (alist-var (intern (concat name "--alist")))
+         (enabler (intern (concat name "--enable"))))
+    `(progn
+       (defvar-local ,flag nil
+         ,(format "Non-nil in `%s' buffers, activating `%s'." mode keymap))
+       (defvar ,alist-var nil
+         ,(format "Element for `emulation-mode-map-alists' activating `%s'."
+                  keymap))
+       (setq ,alist-var (list (cons ',flag ,keymap)))
+       (add-to-ordered-list 'emulation-mode-map-alists ',alist-var -1)
+       (defun ,enabler ()
+         (setq ,flag (if (boundp ',mode) ,mode t)))
+       (add-hook ',(convert-mode-to-hook mode) #',enabler))))
+
+(defmacro define-mode-keymap (mode keymap &rest defs)
+  "Define KEYMAP from DEFS and activate it in buffers of MODE ahead of Meow.
+MODE is a major or minor mode symbol.  KEYMAP is a symbol naming the new
+keymap.  DEFS are passed to `defvar-keymap'."
+  `(progn
+     (defvar-keymap ,keymap ,@defs)
+     (mode-keymap-priority ,mode ,keymap)))
+
 (defun add-subdirs-to-load-path (search-dir)
   "Add subdirectories of SEARCH-DIR to `load-path'.
 This function recursively searches through SEARCH-DIR and adds any subdirectory
