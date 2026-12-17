@@ -125,14 +125,20 @@
   (require 'lib-git)
   (advice-add 'magit-log-format-margin :filter-args #'+magit-log--abbreviate-author))
 
-(add-hook 'magit-mode-hook
-          #'(lambda ()
-              (magit-wip-mode t)))
-
 (with-eval-after-load 'magit
   (require 'forge)
   (require 'magit-delta)
+  ;;;; Performance: opt-in heavy features (disabled by default)
+  ;; Keep these off unless needed, then enable manually:
+  ;; - `magit-wip-mode' is global; it spawns a git process on every save and
+  ;;   before each stage/commit, costly on large repos.
+  ;; (magit-wip-mode 1)
+  ;; - `magit-delta-mode' is buffer-local; enable it with "=" in
+  ;;   `magit-mode-map' (bound below) or via the Forge/Delta dispatch entry.
+  ;; (add-hook 'magit-mode-hook #'(lambda ()
+  ;;                                (magit-delta-mode 1)))
 
+  ;;;; magit-delta & dispatch bindings
   (defun my/magit-delta-mode-refresh (&rest _)
     "Refresh the current Magit buffer after `magit-delta-mode' is toggled interactively."
     (when (and (called-interactively-p 'any)
