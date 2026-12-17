@@ -138,6 +138,58 @@
   ;; (add-hook 'magit-mode-hook #'(lambda ()
   ;;                                (magit-delta-mode 1)))
 
+  ;;;; >>> my/magit-delta config workaround BEGIN (2026-12-17)
+  ;; `magit-delta-mode' is written as a global minor mode: it adds its
+  ;; wash function to the global `magit-diff-wash-diffs-hook' and mutates
+  ;; global face/refine state.  Keep all of that buffer-local so killing a
+  ;; status buffer cannot leak delta into later buffers.
+  (defun my/magit-delta-mode--localize (orig &rest args)
+    "Run ORIG with ARGS, keeping magit-delta's state buffer-local."
+    (setq-local magit-diff-refine-hunk
+                (if (local-variable-p 'magit-diff-refine-hunk)
+                    magit-diff-refine-hunk
+                  (default-value 'magit-diff-refine-hunk)))
+    (setq-local face-remapping-alist
+                (copy-tree
+                 (if (local-variable-p 'face-remapping-alist)
+                     face-remapping-alist
+                   (default-value 'face-remapping-alist))))
+    (setq-local magit-delta--magit-diff-refine-hunk--orig-value
+                (if (local-variable-p 'magit-delta--magit-diff-refine-hunk--orig-value)
+                    magit-delta--magit-diff-refine-hunk--orig-value
+                  (default-value 'magit-delta--magit-diff-refine-hunk--orig-value)))
+    (let ((result (apply orig args)))
+      (let ((hook 'magit-diff-wash-diffs-hook)
+            (fn #'magit-delta-call-delta-and-convert-ansi-escape-sequences))
+        (remove-hook hook fn)
+        (if (bound-and-true-p magit-delta-mode)
+            (add-hook hook fn nil t)
+          (remove-hook hook fn t)))
+      result))
+  (advice-add 'magit-delta-mode :around #'my/magit-delta-mode--localize)
+
+  ;; Only run delta in a buffer where the mode is actually on, even if a
+  ;; stale global hook entry exists.
+  (defun my/magit-delta--respect-mode (orig &rest args)
+    "Call ORIG with ARGS only when `magit-delta-mode' is on here."
+    (when (bound-and-true-p magit-delta-mode)
+      (apply orig args)))
+  (advice-add 'magit-delta-call-delta-and-convert-ansi-escape-sequences
+              :around #'my/magit-delta--respect-mode)
+
+  ;; Lazy file diffs bypass `magit-diff-wash-diffs-hook', so delta cannot
+  ;; see them.  Use the normal diff wash path while delta is enabled; keep
+  ;; lazy file diffs for buffers that do not use delta.
+  (defun my/magit-delta--disable-lazy-file-diffs (orig &rest args)
+    "Use normal file diffs while `magit-delta-mode' is enabled."
+    (and (not (bound-and-true-p magit-delta-mode))
+         (apply orig args)))
+
+  (when (fboundp 'magit-diff--use-lazy-file-diffs-p)
+    (advice-add 'magit-diff--use-lazy-file-diffs-p :around
+                #'my/magit-delta--disable-lazy-file-diffs))
+  ;;;; <<< my/magit-delta config workaround END (2026-12-17)
+
   ;;;; magit-delta & dispatch bindings
   (defun my/magit-delta-mode-refresh (&rest _)
     "Refresh the current Magit buffer after `magit-delta-mode' is toggled interactively."
