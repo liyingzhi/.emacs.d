@@ -131,11 +131,20 @@
 
 (with-eval-after-load 'magit
   (require 'forge)
-  (transient-append-suffix 'magit-dispatch "M"
+  (require 'magit-delta)
+
+  (defun my/magit-delta-mode-refresh (&rest _)
+    "Refresh the current Magit buffer after `magit-delta-mode' is toggled interactively."
+    (when (and (called-interactively-p 'any)
+               (derived-mode-p 'magit-mode))
+      (magit-refresh)))
+
+  (advice-add 'magit-delta-mode :after #'my/magit-delta-mode-refresh)
+
+  (transient-append-suffix 'magit-dispatch #'magit-remote
     '("N" "Forge" forge-dispatch))
 
-  (require 'magit-delta)
-  (transient-append-suffix 'magit-dispatch "N"
+  (transient-append-suffix 'magit-dispatch #'forge-dispatch
     '("=" "Delta" magit-delta-mode))
   (keymap-set magit-mode-map "=" #'magit-delta-mode))
 
