@@ -188,6 +188,10 @@ FONT-SIZE is the default font size."
     (set-fontset-font (frame-parameter nil 'font)
                       'tai-viet
                       (font-spec :family "Noto Sans Tai Viet"))
+    ;; Set up linear-b characters font
+    (set-fontset-font (frame-parameter nil 'font)
+                      'linear-b
+                      (font-spec :family "Noto Sans Linear B"))
 
     ;; Set up special characters font
     (+setup-character-display)
