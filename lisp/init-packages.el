@@ -269,8 +269,8 @@
   '(htmlize
     org-superstar
     org-fancy-priorities
-    org-roam
-    org-roam-ui
+    ;; org-roam
+    ;; org-roam-ui
     ox-reveal
     org-contrib
     logos
