@@ -352,6 +352,9 @@
                              (2 (prog1 () (put-text-property (match-beginning 2) (match-end 2) 'invisible t)))))
                           'append))
 
+(autoload #'org-tidy-toggle "org-tidy" nil t)
+(add-hook 'org-mode-hook #'org-tidy-mode)
+
 (with-eval-after-load 'org-superstar
   (add-list-to-list 'org-superstar-todo-bullet-alist
                     '(("TODO"   . ?☐)
@@ -595,6 +598,7 @@ prepended to the element after the #+HEADER: tag."
     ("l" "Display Link" org-toggle-link-display :toggle (not org-link-descriptive) :transient t)
     ("m" "Hide Emphasis Markers" org-toggle-display-emphasis-markers :toggle org-hide-emphasis-markers :transient t)
     ("e" "Display Pretty Entities" org-toggle-pretty-entities :toggle org-pretty-entities :transient t)
+    ("t" "Tidy Property Drawers" org-tidy-toggle :toggle org-tidy-toggle-state :transient t)
     ("i" "Buffer Link Preview" org-toggle-buffer-link-preview :toggle org-link-preview-overlays :transient t)
     ("s" "Toggle sliced image" org-sliced-images-mode :toggle t :transient t)]
    ["Org Management"

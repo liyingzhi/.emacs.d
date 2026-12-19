@@ -269,6 +269,7 @@
   '(htmlize
     org-superstar
     org-fancy-priorities
+    org-tidy
     ;; org-roam
     ;; org-roam-ui
     ox-reveal
