@@ -16,6 +16,15 @@
 (add-hooks '(help-mode helpful-mode)
            #'visual-line-mode)
 
+(with-eval-after-load 'help-mode
+  (set-keymap-parent help-mode-map
+                     (make-composed-keymap my/common-keys-map
+                                           (keymap-parent help-mode-map)))
+  (keymap-binds help-mode-map
+    ("l" . meow-right)
+    ("n" . forward-button)
+    ("p" . backward-button)))
+
 (with-eval-after-load 'helpful
   (defun helpful-goto-info ()
     "View the *info* node of the current help item."
@@ -56,48 +65,22 @@
        ((boundp sym) (customize-variable sym))
        ((facep sym) (customize-face sym)))))
 
+  (defvar my/helpful-mode-keymap-composed nil)
+  (defun my/helpful-mode-compose-common-keys ()
+    "Compose `my/common-keys-map' with the parent of `helpful-mode-map'.
+Called from `helpful-mode-hook' because `define-derived-mode' installs
+the derived parent keymap only when `helpful-mode' is first entered."
+    (unless my/helpful-mode-keymap-composed
+      (set-keymap-parent helpful-mode-map
+                         (make-composed-keymap my/common-keys-map
+                                               (keymap-parent helpful-mode-map)))
+      (setq my/helpful-mode-keymap-composed t)))
+
+  (add-hook 'helpful-mode-hook #'my/helpful-mode-compose-common-keys)
   (keymap-binds helpful-mode-map
-    ("h" . meow-left)
-    ("j" . meow-next)
-    ("k" . meow-prev)
-    ("l" . meow-right)
-    ("x" . meow-line)
-    (";" . meow-reverse)
-    ("y" . meow-save)
-    ("w" . meow-mark-word)
-    ("W" . meow-mark-symbol)
-    ("L" . meow-right-expand)
-    ("H" . meow-left-expand)
-    ("J" . meow-next-expand)
-    ("K" . meow-prev-expand)
-    ("m" . describe-mode)
-    ("M" . my/meow-state--toggle-between-normal-motion)
     ("i" . helpful-goto-info)
     ("s" . helpful-view-source)
-    ("c" . helpful-customize)
-    ("M-<left>" . previous-buffer-dedicated-window)
-    ("M-<right>" . next-buffer-dedicated-window)))
-
-(keymap-binds help-mode-map
-  ("h" . meow-left)
-  ("j" . meow-next)
-  ("k" . meow-prev)
-  ("l" . meow-right)
-  ("x" . meow-line)
-  (";" . meow-reverse)
-  ("y" . meow-save)
-  ("w" . meow-mark-word)
-  ("W" . meow-mark-symbol)
-  ("L" . meow-right-expand)
-  ("H" . meow-left-expand)
-  ("J" . meow-next-expand)
-  ("K" . meow-prev-expand)
-  ("m" . describe-mode)
-  ("M" . my/meow-state--toggle-between-normal-motion)
-  ("n" . forward-button)
-  ("p" . backward-button)
-  ("M-<left>" . previous-buffer-dedicated-window)
-  ("M-<right>" . next-buffer-dedicated-window))
+    ("c" . helpful-customize)))
 
 ;;; for embark
 (with-eval-after-load 'embark

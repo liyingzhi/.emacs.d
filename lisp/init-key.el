@@ -12,6 +12,46 @@
 (setopt repeat-exit-timeout 5) ;; exit after 5 seconds of inactivity
 
 ;;; key binds
+;; 共享按键的三种接入方式：
+;; - 低优先级：作为 mode keymap 的 parent，用 `:parent' 或
+;;   `set-keymap-parent' 接入；mode 自身及 minor mode 的按键优先。
+;;   派生模式的 keymap 需要与原有 parent 组合（`make-composed-keymap'），
+;;   否则会顶掉派生模式继承来的按键。
+;; - 同优先级：用 `make-composed-keymap' 组合自定义 map 与当前 mode keymap，
+;;   再放回 mode keymap 原来的槽位，而不是作为 parent 或 emulation map。
+;;   - 当前 buffer：`(use-local-map (make-composed-keymap custom
+;;     (current-local-map)))'
+;;   - 已知 mode map 变量：`(setq foo-mode-map
+;;     (make-composed-keymap custom foo-mode-map))'（只影响之后进入的 buffer；
+;;     已有 buffer 需重新 `use-local-map'）
+;;   组合中前面的 map（含其 parent）优先；minor mode/Meow 仍优先于组合。
+;; - 高优先级：用 `define-mode-keymap' 或 `mode-keymap-priority' 接入
+;;   `emulation-mode-map-alists'，优先于 Meow 等按键。
+(defvar-keymap my/common-keys-map
+  :doc "Common keys shared by Help and other read-only modes.
+Attach it with `set-keymap-parent' for low priority, compose it with
+`make-composed-keymap' into the mode map slot for the same priority, or use
+`mode-keymap-priority' when it should take precedence over Meow."
+  "h" #'meow-left
+  "j" #'meow-next
+  "k" #'meow-prev
+  "l" #'meow-right
+  "x" #'meow-line
+  "o" #'meow-tree-sitter-block
+  "O" #'meow-to-block
+  ";" #'meow-reverse
+  "y" #'meow-save
+  "w" #'meow-mark-word
+  "W" #'meow-mark-symbol
+  "L" #'meow-right-expand
+  "H" #'meow-left-expand
+  "J" #'meow-next-expand
+  "K" #'meow-prev-expand
+  "m" #'describe-mode
+  "M" #'my/meow-state--toggle-between-normal-motion
+  "M-<left>" #'previous-buffer-dedicated-window
+  "M-<right>" #'next-buffer-dedicated-window)
+
 (global-set-keys
  '(("M-<left>" . previous-buffer)
    ("M-<right>" . next-buffer)
