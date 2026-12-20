@@ -120,6 +120,13 @@ copy =custom-example.el= to =custom.el=
 Use ~customize-save-variable~ to set custom variables, and use ~customize-theme~ to select themes.
 You can use ~customize-group~ to view the options that can be set by users.
 
+* Org process task status
+In an Org task or agenda entry, ~C-c o w~ (~my/org-wait-for-process~) prompts for a
+system process, changes the task to ~RUNNING~, and changes it to ~READY~ with a
+desktop notification when the process exits.  This requires the ~waitpid~
+command (from util-linux).  ~C-c a r~ opens the agenda view for ~RUNNING~ and
+~READY~ tasks.
+
 * Key
 | key     | description          |
 |---------+----------------------|

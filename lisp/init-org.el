@@ -31,12 +31,55 @@
           (sequence "⚑(T)" "🏴(I)" "❓(H)" "|" "✔(D)" "✘(C)")
           (sequence "TODO(t)" "NEXT(n)" "|" "DONE(d!/!)")
           (sequence "PROJECT(p)" "|" "DONE(d!/!)" "CANCELLED(c/!)")
-          (sequence "WAITING(w/!)" "DELEGATED(e!)" "HOLD(h)" "|" "CANCELLED(c/!)")))
+          (sequence "WAITING(w/!)" "DELEGATED(e!)" "HOLD(h)" "|" "CANCELLED(c/!)")
+          (sequence "RUNNING(r)" "READY(y)" "|" "DONE(d)" "CANCEL(c)")))
 ;; (setopt org-todo-keywords
 ;;       '((sequence "TODO(t!)" "WAIT(w@/!)" "|" "DONE(d@/!)" "CANCEL(c@/!)")
 ;;         (sequence "REPORT(r!)" "BUG(b@/!)" "|" "FIXED(f@/!)")))
 
 (setopt org-priority-lowest ?D)
+
+;;; org process task status
+;; Based on
+;; https://sachachua.com/blog/2026/12/update-task-status-when-process-is-finished/
+(defun my/org-wait-for-process (pid)
+  "Set the current task to RUNNING, then to READY when PID finishes.
+PID is a numeric process ID.  When called interactively, prompt for
+a system process to monitor."
+  (interactive
+   (list (consult--read
+          (mapcar (lambda (pid)
+                    (cons (format "%s %s" pid
+                                  (or (alist-get 'args (process-attributes pid))
+                                      ""))
+                          pid))
+                  (list-system-processes))
+          :prompt "Process: "
+          :lookup #'consult--lookup-cdr)))
+  (save-window-excursion
+    (when (derived-mode-p 'org-agenda-mode)
+      (org-agenda-switch-to))
+    (unless (derived-mode-p 'org-mode)
+      (user-error "Not in an Org entry"))
+    (unless (buffer-file-name)
+      (user-error "Org entry is not visiting a file"))
+    (let* ((id (concat "id:" (org-id-get (point) t)))
+           (title (org-entry-get (point) "ITEM")))
+      (org-todo "RUNNING")
+      (save-buffer)
+      (make-process
+       :name (format "org-wait-%s" pid)
+       :command (list "waitpid" (number-to-string pid))
+       :sentinel (lambda (process _event)
+                   (when (memq (process-status process) '(exit signal))
+                     (save-window-excursion
+                       (org-link-open-from-string id)
+                       (org-todo "READY")
+                       (save-buffer))
+                     (if sys/linuxp
+                         (notifications-notify
+                          :title (format "Ready: %s" title))
+                       (message "Ready: %s" title))))))))
 
 ;;; org-file-apps
 

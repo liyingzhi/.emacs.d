@@ -17,7 +17,8 @@
                     ,(concat user/org-base-dir-path "/quote.org")
                     ,(concat user/org-base-dir-path "/tasks.org")
                     ,(concat user/org-base-dir-path "/archive.org")
-                    ,(concat user/org-base-dir-path "/inbox.org")))
+                    ,(concat user/org-base-dir-path "/inbox.org")
+                    ,(concat user/org-base-dir-path "/process.org")))
 
 ;; (add-list-to-list 'org-agenda-files (file-expand-wildcards (concat *org-path* "daily/*.org")))
 (add-list-to-list 'recentf-exclude org-agenda-files)
@@ -206,6 +207,9 @@ If the entry is a habit, return nil to not skip and include it in the agenda."
                       (org-agenda-start-on-weekday nil)))
           (todo "TODO" ((org-agenda-overriding-header "Next Actions:")))
           (todo "WAIT" ((org-agenda-overriding-header "Waiting:")))))
+        ("r" "Running and ready tasks"
+         ((todo "RUNNING" ((org-agenda-overriding-header "\nRunning:")))
+          (todo "READY" ((org-agenda-overriding-header "\nReady for review:")))))
         ("N" "Notes" tags "NOTE"
          ((org-agenda-overriding-header "Notes")
           (org-tags-match-list-sublevels t)))
@@ -325,6 +329,11 @@ If the entry is a habit, return nil to not skip and include it in the agenda."
   (interactive)
   (org-agenda nil "g"))
 
+(defun my/org-agenda-running-ready ()
+  "Show RUNNING tasks and tasks that are READY for review."
+  (interactive)
+  (org-agenda nil "r"))
+
 (defun my/casual-timezone-planner ()
   (interactive)
   (autoload #'casual-timezone-planner "casual-timezone-utils" nil t)
@@ -338,6 +347,7 @@ If the entry is a habit, return nil to not skip and include it in the agenda."
    ("C-c a A" . org-agenda)
    ("C-c a a" . org-agenda-daily)
    ("C-c a g" . org-agenda-gtd)
+   ("C-c a r" . ("Running / Ready" . my/org-agenda-running-ready))
    ("C-c a D" . org-roam-dailies-capture-today)
    ("C-c a j" . journal-transient)
    ("C-c a p" . my/casual-timezone-planner)

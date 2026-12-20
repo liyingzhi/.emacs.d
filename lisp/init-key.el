@@ -339,6 +339,7 @@ current window."
    ("C-c o t" . ("Org toggle" . transient-org-toggles))
    ("C-c o T" . ("Vterm" . multi-vterm-open))
    ("C-c o m" . ("Media note" . org-media-note-show-interface))
+   ("C-c o w" . ("Wait for process" . my/org-wait-for-process))
    ("C-c o d" . ("Denote" . denote-open-or-create))))
 
 ;; Insert menu is now bound directly under the "C-c i" prefix (its old leader
