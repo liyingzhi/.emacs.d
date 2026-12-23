@@ -561,7 +561,12 @@ happens by default."
   (setq embark-cycle-key "SPC")
 
   (keymap-binds embark-general-map
-    ("G" . my/embark-duckduckgo-search))
+    ("G" . my/embark-duckduckgo-search)
+    ("C-c SPC" . embark-select))
+
+  (keymap-binds embark-collect-mode-map
+    ("SPC" . embark-select)
+    ("C-c SPC" . embark-select))
 
   (keymap-sets embark-library-map
     '(("b" . straight-visit-package-website)
