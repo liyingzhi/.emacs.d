@@ -41,9 +41,7 @@
     ("j" . meow-next-enhance)
     ("k" . meow-prev-enhance)
     ("h" . backward-char)
-    ("l" . forward-char))
-
-  (chirp-notifications-mode 1))
+    ("l" . forward-char)))
 
 (defun tab-bar-switch-or-create-twitter ()
   "Create or switch telega tab bar."
