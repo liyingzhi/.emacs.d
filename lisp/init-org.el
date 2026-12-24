@@ -113,21 +113,12 @@ a system process to monitor."
 ;;; org latex preview
 (setopt org-format-latex-options (plist-put org-format-latex-options :scale user/org-format-latex-options-scale))
 
-(unless user/org-latex-preview-feature
-  (setopt org-preview-latex-process-alist
-          '((xelatex :programs
-                     ("xelatex" "dvisvgm")
-                     :description "xdv > svg"
-                     :message "you need to install the programs: xelatex and dvisvgm."
-                     :use-xcolor t
-                     :image-input-type "xdv"
-                     :image-output-type "svg"
-                     :image-size-adjust (1.5 . 1.2)
-                     :latex-compiler
-                     ("xelatex -no-pdf -interaction nonstopmode -shell-escape -output-directory %o %f")
-                     :image-converter
-                     ("dvisvgm %f -e -n -b min -c %S -o %O")))
-          org-preview-latex-default-process 'xelatex))
+(setopt org-preview-latex-process-alist
+        (let ((processes (copy-sequence org-preview-latex-process-alist))
+              (xelatex (assq 'xelatex org-preview-latex-process-alist)))
+          (if xelatex
+              (cons xelatex (delq xelatex processes))
+            processes)))
 
 (setopt org-latex-src-block-backend 'minted
         ;; org-latex-src-block-backend 'minted ;; ‘org-latex-listings’ is obsolete since 9.6; use ‘org-latex-src-block-backend’ instead.
