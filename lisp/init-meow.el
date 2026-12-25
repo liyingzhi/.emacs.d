@@ -179,7 +179,7 @@ its prefix with Embark; otherwise report that KEY-SEQUENCE is undefined."
   (if (not (string-suffix-p
             (single-key-description help-char)
             key-sequence))
-      (message "%s is undefined hahha" key-sequence)
+      (message "%s is undefined." key-sequence)
     (let* ((prefix (replace-regexp-in-string "\\`\\(.+\\) .+\\'" "\\1" key-sequence))
            (keymap (keymap-lookup
                     (make-composed-keymap

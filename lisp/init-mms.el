@@ -926,7 +926,8 @@ With prefix argument ARG, start ytm-radio instead of emms."
     '(("G" . ytm-radio-refresh)
       ("h" . ytm-radio-back)
       ("C-o" . ytm-radio-current-actions)
-      ("g i" . consult-imenu))))
+      ("g i" . consult-imenu)
+      ("C-c SPC" . ytm-radio-toggle-pause))))
 
 (global-set-keys
  `(("C-c m y" . ytm-radio)))
@@ -946,7 +947,8 @@ With prefix argument ARG, start ytm-radio instead of emms."
     ("A" . emms-ui-albums)
     ("N" . emms-ui-now-playing)
     ("L" . emms-ui-list)
-    ("E" . emms)))
+    ("E" . emms)
+    ("C-c SPC" . emms-pause)))
 
 ;;; consult-emms
 (setq consult-emms--sort-album-function #'string<)
