@@ -389,6 +389,8 @@ a system process to monitor."
 (autoload #'org-tidy-toggle "org-tidy" nil t)
 (add-hook 'org-mode-hook #'org-tidy-mode)
 
+(setopt org-tidy-protect-overlay nil)
+
 (with-eval-after-load 'org-superstar
   (add-list-to-list 'org-superstar-todo-bullet-alist
                     '(("TODO"   . ?☐)
