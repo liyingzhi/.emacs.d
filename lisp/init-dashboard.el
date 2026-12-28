@@ -176,11 +176,17 @@ returned project list, keeping local project roots."
   ;;   (dashboard-insert-center
   ;;    (propertize (format "%s\n" (format-time-string "%A, %B %d %R")) 'face 'font-lock-comment-face)))
 
-  (defun my-dashboard-insert-time ()
-    "Insert the current time and Chinese lunar date into the dashboard.
-The format includes the weekday, Gregorian date, Chinese lunar month and day,
-and the current time. The lunar date is displayed with a smaller font and
-normal weight to distinguish it from other elements."
+  (defvar my-dashboard--time-timer nil
+    "Timer that refreshes the dashboard clock while the dashboard is visible.")
+
+  (defvar my-dashboard--time-start-marker nil
+    "Marker at the start of the dashboard time line.")
+
+  (defvar my-dashboard--time-end-marker nil
+    "Marker at the end of the dashboard time line.")
+
+  (defun my-dashboard--time-string ()
+    "Return the formatted dashboard date/time string with lunar date."
     (require 'cal-china-x)
     (let* ((cn-date (calendar-chinese-from-absolute
                      (calendar-absolute-from-gregorian (calendar-current-date))))
@@ -190,16 +196,57 @@ normal weight to distinguish it from other elements."
                                        (aref cal-china-x-month-name (1-  (floor cn-month)))
                                        (if (integerp cn-month) "" "(闰月)")
                                        (aref cal-china-x-day-name (1- cn-day)))))
-      (dashboard-insert-center
-       (format "%s%s%s\n"
-               (propertize (format-time-string "%A, %B %d, ")
-                           'face 'font-lock-comment-face)
-               (propertize lunar-cn-month-day
-                           'face '(:inherit font-lock-comment-face
-                                            :height 0.9
-                                            :weight normal))
-               (propertize (format-time-string "%R")
-                           'face 'warning)))))
+      (format "%s%s%s\n"
+              (propertize (format-time-string "%A, %B %d, ")
+                          'face 'font-lock-comment-face)
+              (propertize lunar-cn-month-day
+                          'face '(:inherit font-lock-comment-face
+                                           :height 0.9
+                                           :weight normal))
+              (propertize (format-time-string "%R")
+                          'face 'warning))))
+
+  (defun my-dashboard--update-time ()
+    "Update the dashboard time line in place if the dashboard is visible."
+    (when (and (get-buffer-window dashboard-buffer-name 'visible)
+               (markerp my-dashboard--time-start-marker)
+               (markerp my-dashboard--time-end-marker)
+               (let ((buf (marker-buffer my-dashboard--time-start-marker)))
+                 (and (buffer-live-p buf)
+                      (eq buf (marker-buffer my-dashboard--time-end-marker)))))
+      (with-current-buffer (marker-buffer my-dashboard--time-start-marker)
+        (let ((inhibit-read-only t)
+              (buffer-undo-list t)
+              (beg (marker-position my-dashboard--time-start-marker))
+              (end (marker-position my-dashboard--time-end-marker)))
+          (when (and beg end (< beg end))
+            (save-excursion
+              (goto-char beg)
+              (delete-region beg end)
+              (let ((new-beg (point)))
+                (dashboard-insert-center (my-dashboard--time-string))
+                (set-marker my-dashboard--time-start-marker new-beg)
+                (set-marker my-dashboard--time-end-marker (point)))))))))
+
+  (defun my-dashboard--ensure-time-timer ()
+    "Ensure the repeating dashboard clock timer is running.
+The timer fires at the start of each minute."
+    (unless (timerp my-dashboard--time-timer)
+      (let* ((sec (string-to-number (format-time-string "%S")))
+             (delay (if (zerop sec) 60 (- 60 sec))))
+        (setq my-dashboard--time-timer
+              (run-with-timer delay 60 #'my-dashboard--update-time)))))
+
+  (defun my-dashboard-insert-time ()
+    "Insert the current time and Chinese lunar date into the dashboard.
+The format includes the weekday, Gregorian date, Chinese lunar month and day,
+and the current time. The lunar date is displayed with a smaller font and
+normal weight to distinguish it from other elements.
+The time line is refreshed every minute while the dashboard window is visible."
+    (setq my-dashboard--time-start-marker (point-marker))
+    (dashboard-insert-center (my-dashboard--time-string))
+    (setq my-dashboard--time-end-marker (point-marker))
+    (my-dashboard--ensure-time-timer))
 
   (defun my-dashboard-insert-weather-info ()
     "Insert weather info."
