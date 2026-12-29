@@ -640,7 +640,8 @@ If currently muted, restore previous volume; otherwise set volume to zero."
       ("L" . emms-ui-list)
       ("A" . emms-ui-albums)
       ("U" . emms-ui)
-      ("SPC" . emms-pause))))
+      ("SPC" . emms-pause)
+      ("C-c SPC" . emms-pause))))
 
 ;;; select roi songs
 (defun mms/filter-playlist-and-save (substring output-file)
