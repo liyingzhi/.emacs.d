@@ -751,5 +751,8 @@ ARGS is ORIG-FN args."
 
   (advice-add #'gptel-magit--request :around #'gptel-no-tool-wrap))
 
+;;; gptel-translate
+(setopt gptel-translate-context-window "4K")
+
 (provide 'init-gptel)
 ;;; init-gptel.el ends here
