@@ -366,7 +366,19 @@ then calls `open-dashboard' to display it."
     ("q" . quit-dashboard)
     ("h" . dashboard-dispatch)
     ("?" . dashboard-dispatch)
-    ("g" . goto-map)))
+    ("g" . goto-map)
+    ("F" . find-map)))
+
+(with-eval-after-load 'init-meow
+  (keymap-binds find-map
+    ("c" . find-custom-file)
+    ("i" . find-init-file)
+    ("C" . find-custom-file)
+    ("I" . find-init-file)
+    ("S" . straight-dispatch)
+    ("L" . straight-overview)
+    ("M" . mason-manager)
+    ("H" . mcp-hub)))
 
 (defun dashboard-goto-recent-files ()
   "Go to recent files."

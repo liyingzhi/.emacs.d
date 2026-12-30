@@ -258,8 +258,6 @@ its prefix with Embark; otherwise report that KEY-SEQUENCE is undefined."
 (defvar-keymap find-map
   :doc "Keymap for find commands."
   :prefix t
-  "c" #'find-custom-file
-  "i" #'find-init-file
   "l" #'find-library
   "v" #'find-variable
   "f" #'find-function)
