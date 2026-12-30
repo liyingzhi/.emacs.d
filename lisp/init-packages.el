@@ -247,7 +247,6 @@
 (defvar *package-language-install-list*
   `(immersive-translate
     quick-sdcv
-    fanyi
     (pdd :fetcher github :repo "lorniu/pdd.el")
     (gt :fetcher github :repo "lorniu/gt.el")
     unicode-math-input

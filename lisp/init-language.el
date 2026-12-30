@@ -14,30 +14,6 @@
 
 (add-hook 'nov-pre-html-render-hook #'immersive-translate-setup)
 
-;;; fanyi
-(setopt fanyi-providers '(fanyi-haici-provider
-                          fanyi-youdao-thesaurus-provider
-                          fanyi-etymon-provider
-                          fanyi-longman-provider))
-
-(with-eval-after-load 'fanyi
-  (require 'ol-fanyi)
-  (keymap-sets fanyi-mode-map
-    '(("h" . meow-left)
-      ("j" . meow-next)
-      ("k" . meow-prev)
-      ("l" . meow-right)
-      ("x" . meow-line)
-      (";" . meow-reverse)
-      ("y" . meow-save)
-      ("W" . meow-mark-symbol)
-      ("L" . meow-right-expand)
-      ("H" . meow-left-expand)
-      ("J" . meow-next-expand)
-      ("K" . meow-prev-expand)
-      ("/" . fanyi-from-history)
-      ("M-<left>" . previous-buffer-dedicated-window)
-      ("M-<right>" . next-buffer-dedicated-window))))
 
 ;;; dict
 (setopt quick-sdcv-dictionary-prefix-symbol "►"
@@ -54,8 +30,8 @@
   [["Dict"
     ("d" "sdcv dict point" quick-sdcv-search-at-point)
     ("D" "sdcv dict input" quick-sdcv-search-input)
-    ("f" "fanyi point" fanyi-dwim2)
-    ("F" "fanyi input" fanyi-dwim)]
+    ("f" "fanyi point" gt-translate-prompt)
+    ("F" "fanyi input" gt-translate-prompt-with-simple-dict)]
    ["English"
     ("t" "show (en->zh) with taker" gt-translate)
     ("b" "translate (en->zh) buffer" gptel-translate-buffer)
