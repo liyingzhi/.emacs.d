@@ -40,7 +40,10 @@
      (lambda ()
        (interactive)
        (activate-input-method default-input-method)
-       (call-interactively #'gptel-translate-to-english-insert)))
+       (call-interactively #'gptel-translate-to-english-insert)))]
+   ["Speech"
+    ("w" "whisper run" whisper-run)
+    ("W" "whisper file" whisper-file)
     ("v" "speak content around point" gt-speak)]
    ["Preset"
     ("g" "(en->zh) with taker & prompt" gt-translate-prompt)
@@ -69,6 +72,9 @@
 
 (when (equal default-input-method "rime")
   (require 'init-rime))
+
+(global-set-keys
+ '(("<menu>" . whisper-run)))
 
 (provide 'init-language)
 ;;; init-language.el ends here

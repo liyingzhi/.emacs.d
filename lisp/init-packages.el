@@ -262,7 +262,8 @@
      :host github
      :repo "redguardtoo/pyim-tsinghua-dict"
      :files ("pyim-tsinghua-dict.el" "pyim-tsinghua-dict.pyim"))
-    (gptel-translate :host github :repo "lizqwerscott/gptel-translate" :files (:defaults "prompts"))))
+    (gptel-translate :host github :repo "lizqwerscott/gptel-translate" :files (:defaults "prompts"))
+    (whisper :type git :host github :repo "natrys/whisper.el")))
 
 (defvar *package-org-install-list*
   '(htmlize
