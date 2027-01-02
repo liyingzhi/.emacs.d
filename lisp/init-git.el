@@ -96,9 +96,17 @@
 
 (with-eval-after-load 'magit
   (setq magit-diff-refine-hunk t
-        magit-save-repository-buffers nil)
+        ;; dont paint whitespace
+        magit-diff-paint-whitespace nil
+        ;; Don't autosave repo buffers. This is too magical
+        magit-save-repository-buffers nil
+        ;; Don't display parent/related refs in commit buffers; they are rarely helpful and only add to runtime costs.
+        magit-revision-insert-related-refs nil
+        magit-diff-use-indicator-faces t
+        magit-diff-highlight-trailing nil
+        ;; Avoid opening a potentially large diff buffer automatically on commit
+        magit-commit-show-diff nil)
 
-  (setq magit-delta-hide-plus-minus-markers nil)
   (setq magit-display-buffer-function #'magit-display-buffer-fullframe-status-v1)
   (setq magit-format-file-function #'magit-format-file-nerd-icons)
 
@@ -128,6 +136,9 @@
 (with-eval-after-load 'magit
   (require 'forge)
   (require 'magit-delta)
+
+  (setq magit-delta-hide-plus-minus-markers nil)
+
   ;;;; Performance: opt-in heavy features (disabled by default)
   ;; Keep these off unless needed, then enable manually:
   ;; - `magit-wip-mode' is global; it spawns a git process on every save and
