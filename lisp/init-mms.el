@@ -850,7 +850,7 @@ With prefix ARG, or when that file is missing, prompt for a playlist."
     ("g" "Goto entry line" consult-emms-current-playlist)]
    ["Global/External"
     :pad-keys t
-    ("d" "yt-dlp audio" mms/yt-dlp-download-audio)
+    ("d" "yt-dlp download audio" mms/yt-dlp-download-audio)
     ("D" "Emms play directory" emms-play-directory)
     ("t" "Emms add dir tree" emms-add-directory-tree)
     ("F" "Emms play find" emms-play-find)
